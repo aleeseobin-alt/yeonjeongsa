@@ -14,16 +14,148 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      consents: {
+        Row: {
+          agreed_at: string
+          id: number
+          type: Database["public"]["Enums"]["consent_type"]
+          user_id: string
+          version: string
+        }
+        Insert: {
+          agreed_at?: string
+          id?: never
+          type: Database["public"]["Enums"]["consent_type"]
+          user_id?: string
+          version: string
+        }
+        Update: {
+          agreed_at?: string
+          id?: never
+          type?: Database["public"]["Enums"]["consent_type"]
+          user_id?: string
+          version?: string
+        }
+        Relationships: []
+      }
+      contacts: {
+        Row: {
+          type: Database["public"]["Enums"]["contact_type"]
+          updated_at: string
+          user_id: string
+          value: string
+        }
+        Insert: {
+          type: Database["public"]["Enums"]["contact_type"]
+          updated_at?: string
+          user_id: string
+          value: string
+        }
+        Update: {
+          type?: Database["public"]["Enums"]["contact_type"]
+          updated_at?: string
+          user_id?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          birth_year: number
+          created_at: string
+          gender: Database["public"]["Enums"]["gender"]
+          id: string
+          is_restricted: boolean
+          munto_nickname: string
+          nickname: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        Insert: {
+          birth_year: number
+          created_at?: string
+          gender: Database["public"]["Enums"]["gender"]
+          id: string
+          is_restricted?: boolean
+          munto_nickname: string
+          nickname: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          birth_year?: number
+          created_at?: string
+          gender?: Database["public"]["Enums"]["gender"]
+          id?: string
+          is_restricted?: boolean
+          munto_nickname?: string
+          nickname?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      survey_answers: {
+        Row: {
+          option_key: string
+          question_key: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          option_key: string
+          question_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          option_key?: string
+          question_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_answers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      save_my_profile: {
+        Args: {
+          p_answers: Json
+          p_birth_year: number
+          p_contact_type: Database["public"]["Enums"]["contact_type"]
+          p_contact_value: string
+          p_gender: Database["public"]["Enums"]["gender"]
+          p_munto_nickname: string
+          p_nickname: string
+        }
+        Returns: undefined
+      }
       server_time: { Args: never; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "participant" | "host" | "operator"
+      consent_type: "privacy" | "contact_sharing" | "age_19"
+      contact_type: "kakao_openprofile" | "instagram" | "kakao_id" | "phone"
+      gender: "male" | "female"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +282,11 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["participant", "host", "operator"],
+      consent_type: ["privacy", "contact_sharing", "age_19"],
+      contact_type: ["kakao_openprofile", "instagram", "kakao_id", "phone"],
+      gender: ["male", "female"],
+    },
   },
 } as const
