@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:new": "supabase migration new",
+    "db:push": "supabase db push --remote --skip-vault",
+    "db:types": "supabase gen types --remote --lang typescript --schema public > src/types/database.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

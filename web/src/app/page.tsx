@@ -72,11 +72,8 @@ async function ServerStatus() {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("server_time");
 
-  if (error || typeof data !== "string") {
-    console.error(
-      "Supabase 연결 확인 실패:",
-      error?.message ?? "server_time 응답 형식이 달라요",
-    );
+  if (error) {
+    console.error("Supabase 연결 확인 실패:", error.message);
     return <StatusLine tone="error">서버에 연결하지 못했어요</StatusLine>;
   }
 
