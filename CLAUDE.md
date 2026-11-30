@@ -57,7 +57,7 @@
 - Supabase: Postgres, Auth(카카오), RLS, Realtime, DB 함수. 클라이언트 라이브러리는 @supabase/supabase-js와 @supabase/ssr.
 - DB 변경은 web/supabase/migrations/의 SQL 마이그레이션 파일로만 한다. 대시보드에서 표를 직접 만들거나 고치지 않는다. 기본 방식은 로컬 Docker 없이 원격 개발용 프로젝트에 적용하는 것이다.
 - Supabase 프로젝트는 개발용과 운영용을 따로 만든다 (운영용은 8단계). 개발용 무료 프로젝트가 일시정지되면 대시보드에서 다시 켜는 방법을 안내한다.
-- 카카오 로그인은 Supabase 공식 문서 'Login with Kakao' 절차대로 설정한다. 카카오 이메일은 요청하지 않고, Supabase 카카오 설정에서 'Allow users without an email'을 켠다.
+- 카카오 로그인은 Supabase 공식 문서 'Login with Kakao'의 ID 토큰 방식으로 한다. 우리 서버가 카카오 OpenID Connect로 로그인 확인(scope: openid)만 요청해 ID 토큰을 받고, `signInWithIdToken`으로 Supabase에 로그인한다. Supabase 기본 OAuth(`signInWithOAuth`)는 카카오 이메일(account_email)을 항상 요청해 KOE205로 실패하므로 쓰지 않는다. 카카오 이메일·닉네임·프로필 사진은 요청하지 않고, Supabase 카카오 설정의 'Allow users without an email'은 켜 둔다.
 - 배포는 Vercel이며, 프로젝트 루트 디렉터리를 web으로 지정한다.
 - 테스트: Vitest(알고리즘·지표 단위 테스트), RLS 검증 스크립트(테스트 계정 두 개로 서로의 데이터 조회 시도).
 - 글꼴 Pretendard. 색상과 문구 원칙은 PRD 13장. 시간대는 Asia/Seoul.
