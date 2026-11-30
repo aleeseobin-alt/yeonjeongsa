@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>연정사 MVP</title>
+  <style>
+/* style.css
+   화면의 모양만 정하는 파일이다. 색을 바꾸려면 맨 위 :root의 값만 고치면 된다. */
+
+:root {
+  --navy: #16233F;      /* 진한 남색: 제목, 위쪽 줄 */
+  --blue: #2F6DB5;      /* 강조색: 버튼, 선택된 것 */
+  --blue-soft: #E4EEFA; /* 옅은 파랑: 칩, 선택된 카드 배경 */
+  --sky: #8FB8EA;       /* 남색 위에 올리는 밝은 파랑 */
+  --bg: #F6F8FB;        /* 화면 바탕 */
+  --card: #FFFFFF;
+  --line: #DCE3EC;      /* 테두리 */
+  --muted: #55627A;     /* 흐린 글자 */
+  --soft: #EEF2F7;      /* 아주 옅은 회색 배경 */
+  --warn: #8A4A12;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #E3E9F1;
+  color: var(--navy);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+               "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+p, h1, h2 { margin: 0; }
+
+/* ---------- 휴대폰 틀 ---------- */
+.phone {
+  position: relative;
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg);
+  box-shadow: 0 0 40px rgba(22, 35, 63, 0.12);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 52px;
+  padding: 0 14px;
+  background: var(--navy);
+  color: #fff;
+}
+.logo { background: none; border: none; color: #fff; font-size: 18px; font-weight: 700; padding: 6px 2px; }
+.stages { display: flex; gap: 6px; }
+.stage {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px; font-weight: 700;
+}
+.stage.on { background: var(--sky); border-color: var(--sky); color: var(--navy); }
+.menu-button {
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff; font-size: 13px; padding: 5px 12px; border-radius: 999px;
+}
+
+.app { display: flex; flex-direction: column; gap: 14px; padding: 20px 16px 36px; }
+
+/* ---------- 글자 ---------- */
+.eyebrow { font-size: 13px; font-weight: 700; color: var(--blue); }
+h1 { font-size: 26px; line-height: 1.3; letter-spacing: -0.3px; }
+h2 { font-size: 18px; margin-top: 10px; }
+.muted { font-size: 14px; color: var(--muted); }
+.tiny { font-size: 12.5px; color: var(--muted); }
+.light { color: #B8C4D6; }
+.right { text-align: right; }
+.center-text { text-align: center; }
+.note { font-size: 12.5px; color: var(--muted); background: var(--soft); padding: 10px 12px; border-radius: 10px; }
+
+/* ---------- 배치 ---------- */
+.row { display: flex; align-items: center; }
+.between { justify-content: space-between; }
+.gap { gap: 8px; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.center { display: flex; flex-direction: column; gap: 14px; text-align: center; }
+.tall { padding: 36px 0; }
+.hero { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 10px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ---------- 카드 ---------- */
+.card {
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+  text-align: left;
+}
+.card.slim { padding: 10px 14px; }
+.card.navy { background: var(--navy); border-color: var(--navy); color: #fff; }
+.card.navy .tiny { color: #B8C4D6; }
+.saju { font-size: 16px; }
+.question {
+  font-size: 14px; padding: 8px 12px; border-left: 3px solid var(--sky);
+  background: rgba(143, 184, 234, 0.14); border-radius: 0 8px 8px 0;
+}
+.card.navy .question { background: rgba(255, 255, 255, 0.08); }
+
+/* ---------- 칩과 배지 ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-block; font-size: 13px; padding: 6px 11px; border-radius: 999px;
+  background: var(--blue-soft); color: #1D4F8C; border: 1px solid transparent;
+}
+.chip.pick { background: #fff; border-color: var(--line); color: var(--navy); }
+.chip.pick.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.badge { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--soft); color: var(--muted); font-weight: 400; }
+.badge.on { background: var(--blue-soft); color: #1D4F8C; }
+.badge.warn { background: #FBEAD9; color: var(--warn); vertical-align: middle; }
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 100%; padding: 14px 16px; border-radius: 14px;
+  border: 1px solid var(--line); background: #fff; color: var(--navy);
+  font-size: 16px; font-weight: 700;
+}
+.btn small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.primary small { color: #DCEAFA; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.small { flex: 1; width: auto; padding: 10px 6px; font-size: 13.5px; }
+.btn.sticky { position: sticky; bottom: 12px; box-shadow: 0 6px 18px rgba(22, 35, 63, 0.18); }
+.link { align-self: center; background: none; border: none; color: var(--blue); font-size: 13.5px; text-decoration: underline; padding: 6px; }
+.plain { width: 100%; background: none; border: none; padding: 4px 0; text-align: left; gap: 12px; }
+.switch {
+  font-size: 13px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.5); background: transparent; color: #fff;
+}
+.switch.on { background: var(--sky); border-color: var(--sky); color: var(--navy); font-weight: 700; }
+
+/* ---------- 타이머와 막대 ---------- */
+.timer {
+  font-size: 56px; font-weight: 700; text-align: center; letter-spacing: -1px;
+  font-variant-numeric: tabular-nums; padding: 4px 0;
+}
+.timer-small { font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+.bar { width: 100%; height: 8px; flex-shrink: 0; background: #E7ECF3; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--blue); border-radius: 999px; transition: width 0.9s linear; }
+.bar-fill.self { background: #9FB3CC; }
+
+/* ---------- 호감 3단계 ---------- */
+.segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg { padding: 12px 4px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 14px; }
+.seg.on { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+
+/* ---------- 플레이리스트 ---------- */
+.topic-card {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 22px 16px; border-radius: 16px; text-align: center;
+  background: var(--blue-soft); border: 2px dashed var(--sky);
+}
+.topic { font-size: 22px; font-weight: 700; line-height: 1.35; }
+.topic-card .btn.small { flex: none; width: auto; padding: 8px 18px; }
+.segs.two { grid-template-columns: 1fr 1fr; }
+.field {
+  width: 100%; padding: 12px 14px; font: inherit; font-size: 15px;
+  border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--navy);
+}
+.field:focus { outline: 2px solid var(--sky); border-color: var(--blue); }
+.song { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--soft); }
+.link-row { color: inherit; text-decoration: none; }
+.link-row strong { color: var(--blue); text-decoration: underline; }
+
+/* ---------- 최종 선택 카드 ---------- */
+.person {
+  display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center;
+  width: 100%; padding: 14px 16px; text-align: left;
+  border-radius: 16px; border: 2px solid var(--line); background: #fff;
+}
+.person.on { border-color: var(--blue); background: #F0F6FD; }
+.person-name { font-size: 18px; font-weight: 700; }
+.person-tags { grid-column: 1; display: flex; flex-wrap: wrap; gap: 4px; }
+.check { grid-column: 2; grid-row: 1 / span 2; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); }
+.person.on .check { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
+
+/* ---------- 리포트 ---------- */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #E7ECF3; border-radius: 12px; }
+.tab { padding: 10px; border: none; background: none; border-radius: 9px; font-weight: 700; color: var(--muted); }
+.tab.on { background: #fff; color: var(--navy); }
+.compare { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--soft); }
+.compare:last-child { border-bottom: none; }
+.compare-row { display: grid; grid-template-columns: 34px 1fr 66px; align-items: center; gap: 8px; }
+.trend { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--soft); }
+.trend:last-child { border-bottom: none; }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.col-bar { display: flex; align-items: flex-end; width: 100%; height: 60px; background: var(--soft); border-radius: 8px; overflow: hidden; }
+.col-fill { width: 100%; background: var(--blue); }
+
+/* ---------- 호스트·운영자 화면 ---------- */
+.pairs { display: flex; flex-wrap: wrap; gap: 6px; }
+.pair { font-size: 13px; padding: 5px 9px; border-radius: 8px; background: var(--soft); }
+.big { font-size: 40px; font-weight: 700; line-height: 1.2; }
+.big small { font-size: 15px; font-weight: 400; color: #B8C4D6; }
+.mid { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--soft); }
+.table th { color: var(--muted); font-weight: 600; }
+.table tr:last-child td { border-bottom: none; }
+
+/* ---------- 배정 중 표시 ---------- */
+.spinner {
+  width: 44px; height: 44px; margin: 0 auto; border-radius: 50%;
+  border: 4px solid var(--blue-soft); border-top-color: var(--blue);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- 데모 메뉴와 안내 문구 ---------- */
+.demo-menu {
+  position: absolute; top: 58px; right: 8px; z-index: 20;
+  display: flex; flex-direction: column; gap: 2px; width: 236px; padding: 10px;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(22, 35, 63, 0.2);
+}
+.demo-menu[hidden] { display: none; }
+.menu-item { text-align: left; padding: 9px 10px; border: none; background: none; border-radius: 8px; font-size: 14px; }
+.menu-item:hover { background: var(--soft); }
+.menu-item.reset { color: var(--warn); }
+.toast {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 50;
+  background: var(--navy); color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ---------- 참가자 고르기 ---------- */
+.pick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.who {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 10px 2px; border-radius: 12px; border: 1px solid var(--line); background: #fff;
+  font-size: 15px; font-weight: 700;
+}
+.who small { font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.who.f { border-top: 3px solid #E9A9C0; }
+.who.m { border-top: 3px solid var(--sky); }
+
+/* ---------- 데이터 입력 ---------- */
+.edit-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #E7ECF3; border-radius: 12px; }
+.edit-tabs .tab { flex: none; padding: 9px 12px; font-size: 14px; white-space: nowrap; }
+.segs.three { grid-template-columns: repeat(3, 1fr); }
+.form-row { display: flex; flex-direction: column; gap: 4px; }
+select.field { appearance: auto; }
+.table.grid th, .table.grid td { padding: 6px 2px; text-align: center; font-size: 13.5px; }
+.table.grid th:first-child { text-align: left; }
+.cell { width: 100%; max-width: 64px; padding: 6px 2px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.pick-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--soft); }
+.chip.small { font-size: 12px; padding: 5px 9px; }
+.json { min-height: 180px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.4; }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.btn.danger { color: var(--warn); border-color: #F0D2B8; }
+
+/* ---------- 첫 화면의 운영자 링크 ---------- */
+.spacer { height: 42vh; }
+.ops-link {
+  align-self: center; background: none; border: none; padding: 8px 12px;
+  font-size: 12.5px; color: #9AA5B5; text-decoration: underline;
+}
+/* 흰 카드 위의 참여/불참 스위치 */
+.switch.dark { border-color: var(--line); color: var(--muted); }
+.switch.dark.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* ---------- 그룹 게임 문제와 운영자 선택표 ---------- */
+.quiz { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border-radius: 10px; background: var(--soft); font-size: 13.5px; }
+.table.picks td, .table.picks th { font-size: 13.5px; vertical-align: top; }
+.table .num { text-align: right; white-space: nowrap; }
+.mutual { color: var(--blue); }
+
+/* ---------- 설문 편집 ---------- */
+.option-box { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--soft); }
+.option-box .btn.small { flex: none; width: auto; padding: 8px 12px; }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
+.lines { min-height: 84px; resize: vertical; font-size: 14px; line-height: 1.5; }
+.sub { margin-top: 6px; }
+.group-name { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-top: 6px; }
+.add-btn { flex: none !important; width: auto !important; padding: 10px 16px !important; }
+.btn.tight { flex: none !important; width: auto !important; padding: 8px 12px !important; }
+
+/* 그룹 게임 정답 표시 */
+.chip.answer { outline: 2px solid #2F9E6B; outline-offset: 1px; }
+
+/* 공통점 카드 제목 옆 오늘의 사주 (작게) */
+.title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.title-row h1 { margin-right: auto; }
+.saju-mini { font-size: 12px; color: #55627A; background: #EEF2F8; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+
+/* 첫 인사 안내 카드 */
+.card.soft { background: #EEF4FC; border-color: #D3E1F5; }
+
+</style>
+</head>
+<body>
+
+  <!-- 휴대폰 화면 하나. PC에서 열어도 가운데에 휴대폰 폭으로 보인다. -->
+  <div class="phone">
+    <!-- 위쪽 줄: 로고, 연·정·사 단계 표시, 데모용 '장면' 버튼 (app.js가 채운다) -->
+    <header id="topbar" class="topbar"></header>
+
+    <!-- 데모용 장면 이동 메뉴. 발표 중 원하는 장면으로 바로 넘어갈 때 쓴다. -->
+    <div id="demo-menu" class="demo-menu" hidden></div>
+
+    <!-- 화면 내용이 들어가는 자리 (participant.js, host.js가 만든 HTML) -->
+    <main id="app" class="app"></main>
+  </div>
+
+  <!-- 순서가 중요하다: 데이터 → 계산 규칙 → 화면 → 데이터 입력 화면 → 앱 실행 -->
+  <script>
+// data.js
+// 설정값과 더미 데이터를 모아 둔 파일이다.
+// 앱이 실제로 쓰는 데이터는 맨 아래의 DATA 하나다. 처음에는 더미 데이터로 채워지고,
+// '데이터 입력' 화면에서 고친 값과 참가자 화면에서 누른 값이 모두 DATA에 들어간다.
+// 여기 있는 사람, 설문 답, 점수는 모두 지어낸 예시 데이터다.
+
+// ---------------------------------------------------------------
+// 1. 설정값 (데이터 입력 화면의 '회차' 탭에서도 바꿀 수 있다)
+// ---------------------------------------------------------------
+const CONFIG = {
+  eventTitle: '11월 14일(토) 오후 3시 · 카페형 4:4',
+  myId: 'w1',              // 첫 화면의 '민지로 입장'에서 쓰는 참가자
+
+  talkSeconds: 9.5 * 60,   // 1:1 대화 9분 30초 (+ 메모 30초 = 한 자리 10분)
+  retroSeconds: 30,        // 대화 메모 시간(초)
+  jeongRounds: 2,          // 정 단계 라운드 수. 1로 바꾸면 짝 1명과만 활동한다
+  jeongSeconds: 25 * 60,   // 정 단계 한 라운드 25분 (2라운드 = 50분)
+  maxPicks: 2,             // 최종 선택 최대 인원
+  maxKeywords: 2,          // 한 사람에게 남기는 키워드 최대 개수
+  minResponders: 3,        // 키워드는 이 인원 이상 응답했을 때만 합산 공개
+
+  weightLike: 2,           // 짝 배정 점수에서 호감의 가중치
+  weightCommon: 1,         // 짝 배정 점수에서 공통점의 가중치
+
+  // 정 단계 라운드별 활동. 1라운드는 첫 번째, 2라운드는 두 번째 활동을 한다.
+  activities: [
+    {
+      type: 'playlist',
+      name: '함께 만드는 플레이리스트',
+      guide: '주제 카드를 뽑고, 각자 떠오르는 노래 한 곡과 고른 이유를 말한 뒤 목록에 담아요. 듣기는 끝나고 리포트에서 해요.'
+    },
+    {
+      type: 'postcard',
+      name: '둘이서 엽서 한 장 꾸미기',
+      guide: '엽서 한 장과 색연필을 같이 씁니다. 완성보다 같이 정하는 과정이 중요해요.',
+      hints: ['엽서를 누구에게 보낼지 같이 정해 보세요', '그림과 문장을 나눠서 채워 보세요']
+    }
+  ]
+};
+// '더미 데이터로 되돌리기'를 위해 처음 설정을 복사해 둔다
+const DEFAULT_CONFIG = JSON.parse(JSON.stringify(CONFIG));
+
+// 플레이리스트 주제 카드. '다른 주제 뽑기'를 누르면 이 중에서 무작위로 하나가 나온다.
+const SONG_TOPICS = [
+  '둘 다 아는 노래',
+  '비 오는 날 듣는 노래',
+  '요즘 가장 많이 들은 노래',
+  '처음 산 앨범이나 처음 좋아한 가수의 노래',
+  '노래방에서 꼭 부르는 노래',
+  '출근길이나 등굣길에 듣는 노래',
+  '여행 가면 생각나는 노래',
+  '가사가 마음에 남은 노래',
+  '부모님이 좋아하시는 노래',
+  '기분이 처질 때 듣는 노래'
+];
+
+// (데모) '예시로 채우기'를 누르면 들어가는 곡. 곡 제목과 가수 이름만 쓴다.
+const SAMPLE_SONGS = [
+  { topic: '비 오는 날 듣는 노래', title: '비도 오고 그래서 - 헤이즈', who: 'me', reason: '비 오는 날 버스에서 자주 들어요' },
+  { topic: '비 오는 날 듣는 노래', title: '사건의 지평선 - 윤하', who: 'partner', reason: '창밖 보면서 들으면 좋아서' },
+  { topic: '요즘 가장 많이 들은 노래', title: '밤양갱 - 비비', who: 'me', reason: '친구가 계속 불러서 저도 빠졌어요' }
+];
+
+// 1차 호감 3단계
+const LIKE_LABELS = { 1: '잘 모르겠다', 2: '괜찮았다', 3: '더 알고 싶다' };
+
+// 긍정 행동 키워드. other: 상대에게 남길 때 / self: 회고에서 나를 돌아볼 때
+const KEYWORDS = [
+  { id: 'listen', other: '잘 들어 줬다',    self: '잘 들었다' },
+  { id: 'ask',    other: '질문을 잘 했다',  self: '질문을 많이 했다' },
+  { id: 'laugh',  other: '편하게 웃어 줬다', self: '편하게 웃었다' },
+  { id: 'honest', other: '솔직하게 말했다',  self: '솔직하게 말했다' },
+  { id: 'care',   other: '배려가 느껴졌다',  self: '상대를 배려했다' },
+  { id: 'lead',   other: '대화를 이끌었다',  self: '대화를 이끌었다' },
+  { id: 'calm',   other: '차분했다',        self: '차분했다' },
+  { id: 'fun',    other: '유쾌했다',        self: '유쾌했다' }
+];
+
+// ---------------------------------------------------------------
+// 사전 설문 (데이터 입력 화면의 '설문' 탭에서 고칠 수 있다)
+//   questions: 설문 문항. multi는 여러 개 고르기, single은 하나 고르기
+//   allowCustom: true면 참가자가 보기에 없는 답을 직접 써서 넣을 수 있다
+//   options  : 보기. group은 화면에서 묶어 보여 줄 분류, talk는 같은 답을 고른 사람끼리 보여 줄 추천 질문,
+//              skip이 true인 보기('상관없음' 등)는 공통점으로 쓰지 않는다
+//   general  : 공통점이 적어서 추천 질문이 모자랄 때 채우는 질문
+//   questionCount: 공통점 카드에 보여 줄 추천 질문 수
+// ---------------------------------------------------------------
+const DEFAULT_SURVEY = {
+  questionCount: 3,
+  questions: [
+    { id: 'q1', title: '요즘 즐겨 하는 것', type: 'multi', min: 2, max: 5, allowCustom: true, options: [
+      { group: '몸 쓰기', label: '러닝', talk: ['요즘은 어디서 뛰세요?', '뛰기 시작한 계기가 있어요?', '대회에 나가 본 적 있어요?'] },
+      { group: '몸 쓰기', label: '헬스', talk: ['운동은 주로 언제 하세요?', '요즘 제일 열심히 하는 운동이 뭐예요?', '운동 끝나고 꼭 먹는 게 있어요?'] },
+      { group: '몸 쓰기', label: '요가', talk: ['요가는 얼마나 하셨어요?', '요가 하고 나서 달라진 게 있어요?', '집에서도 하세요, 학원 가세요?'] },
+      { group: '몸 쓰기', label: '등산', talk: ['좋아하는 산이 있어요?', '산에서 꼭 먹는 게 있어요?', '제일 힘들었던 산은 어디였어요?'] },
+      { group: '몸 쓰기', label: '캠핑', talk: ['캠핑은 어디로 자주 가세요?', '캠핑 가면 꼭 해 먹는 게 있어요?', '처음 캠핑 간 건 언제였어요?'] },
+      { group: '몸 쓰기', label: '여행', talk: ['가장 최근에 다녀온 곳이 어디예요?', '다시 가고 싶은 곳 한 군데만 꼽는다면요?', '여행은 계획형이에요, 즉흥형이에요?'] },
+      { group: '보고 듣기', label: '야구 직관', talk: ['응원하는 팀이 어디예요?', '경기장에서 꼭 먹는 게 있어요?', '기억에 남는 경기가 있어요?'] },
+      { group: '보고 듣기', label: '축구 보기', talk: ['응원하는 팀이나 선수가 있어요?', '경기는 주로 어디서 보세요?', '직접 차는 것도 좋아하세요?'] },
+      { group: '보고 듣기', label: '영화', talk: ['최근에 본 영화 중에 추천할 만한 게 있어요?', '여러 번 본 영화가 있어요?', '영화관이랑 집 중에 어디서 보는 게 좋아요?'] },
+      { group: '보고 듣기', label: '드라마', talk: ['요즘 보는 드라마 있어요?', '한 번에 몰아 보는 편이에요?', '인생 드라마 하나만 꼽는다면요?'] },
+      { group: '보고 듣기', label: '음악 감상', talk: ['요즘 제일 많이 듣는 노래가 뭐예요?', '좋아하는 가수가 있어요?', '음악은 주로 언제 들어요?'] },
+      { group: '보고 듣기', label: '공연·콘서트', talk: ['최근에 간 공연이 있어요?', '꼭 보고 싶은 공연이 있어요?', '공연은 혼자 가는 편이에요, 같이 가는 편이에요?'] },
+      { group: '보고 듣기', label: '전시', talk: ['최근에 본 전시 중에 기억에 남는 게 있어요?', '전시는 혼자 보는 편이에요, 같이 보는 편이에요?', '좋아하는 미술관이나 동네가 있어요?'] },
+      { group: '보고 듣기', label: '독서', talk: ['요즘 읽는 책이 있어요?', '다시 읽고 싶은 책이 있어요?', '책은 종이책이에요, 전자책이에요?'] },
+      { group: '보고 듣기', label: '웹툰', talk: ['요즘 챙겨 보는 웹툰 있어요?', '처음 빠진 웹툰이 뭐였어요?', '완결까지 다 본 것 중에 추천할 거 있어요?'] },
+      { group: '놀기', label: '게임', talk: ['요즘 하는 게임 있어요?', '제일 오래 한 게임이 뭐예요?', '혼자 하는 게임이 좋아요, 같이 하는 게임이 좋아요?'] },
+      { group: '놀기', label: '보드게임', talk: ['좋아하는 보드게임이 있어요?', '보드게임은 주로 누구랑 하세요?', '이기는 쪽이에요, 즐기는 쪽이에요?'] },
+      { group: '놀기', label: '노래방', talk: ['노래방 가면 꼭 부르는 노래가 있어요?', '노래방은 몇 명이서 가는 게 좋아요?', '최근에 연습하는 노래 있어요?'] },
+      { group: '놀기', label: '사진', talk: ['주로 뭘 찍으세요?', '사진 찍기 좋은 곳 추천해 줄 수 있어요?', '폰으로 찍어요, 카메라로 찍어요?'] },
+      { group: '먹고 마시기', label: '맛집', talk: ['요즘 자주 가는 가게가 있어요?', '줄 서서라도 먹는 메뉴가 있어요?', '맛집은 어떻게 찾는 편이에요?'] },
+      { group: '먹고 마시기', label: '카페 투어', talk: ['요즘 좋았던 카페 있어요?', '카페에서 꼭 시키는 메뉴가 있어요?', '카페는 분위기 보고 가요, 커피 보고 가요?'] },
+      { group: '먹고 마시기', label: '집밥', talk: ['자주 해 먹는 메뉴가 뭐예요?', '자신 있는 요리 하나만 꼽는다면요?', '요리는 언제부터 하셨어요?'] },
+      { group: '먹고 마시기', label: '베이킹', talk: ['제일 자신 있는 빵이나 디저트가 뭐예요?', '베이킹은 어떻게 시작했어요?', '만든 건 주로 누구랑 나눠 먹어요?'] },
+      { group: '동물', label: '고양이', talk: ['고양이를 키우세요, 아니면 영상으로만 보세요?', '고양이 이름이 뭐예요?', '고양이가 좋아진 계기가 있어요?'] },
+      { group: '동물', label: '강아지', talk: ['강아지를 키우세요?', '산책은 주로 어디로 가요?', '강아지 이름이 뭐예요?'] }
+    ] },
+    { id: 'q2', title: '나는', type: 'single', min: 1, max: 1, options: [
+      { label: '아침형', talk: ['아침에 꼭 하는 일이 있어요?', '보통 몇 시에 일어나세요?', '아침 메뉴는 정해 두는 편이에요?'] },
+      { label: '저녁형', talk: ['밤에는 주로 뭐 하면서 보내세요?', '늦게까지 깨어 있으면 생각나는 음식 있어요?', '하루 중 제일 좋아하는 시간이 언제예요?'] },
+      { label: '상관없음', talk: [], skip: true }
+    ] }
+  ],
+  // 직접 쓴 답처럼 추천 질문이 없는 공통점에 쓰는 질문. {답} 자리에 그 답이 들어간다.
+  custom: ['‘{답}’, 언제부터 좋아했어요?', '‘{답}’ 하면 떠오르는 추천 하나만 해 주세요', '‘{답}’ 같이 하는 사람이 주변에 있어요?'],
+  general: [
+    '오늘 여기 오기 전에 뭐 하셨어요?',
+    '요즘 가장 재미있는 게 뭐예요?',
+    '주말에는 보통 어떻게 보내세요?',
+    '최근에 새로 시작한 게 있어요?'
+  ]
+};
+
+// ---------------------------------------------------------------
+// 2. 더미 데이터 원본
+// ---------------------------------------------------------------
+// 오늘의 사주 한 줄. 생년월일과 오늘 날짜로 하나를 고른다 (실제 사주 풀이가 아닌 재미용 규칙).
+const SAJU_LINES = [
+  '나무 기운이 도는 날. 먼저 말을 걸어 보면 좋아요',
+  '불 기운이 도는 날. 잘 웃는 사람과 말이 잘 통해요',
+  '흙 기운이 도는 날. 천천히 들어 주면 좋은 인상을 남겨요',
+  '쇠 기운이 도는 날. 솔직하게 말하면 대화가 풀려요',
+  '봄 기운이 도는 날. 처음 해 보는 것에 운이 따라요'
+];
+
+
+// [id, 이름, 성별, 사전 설문 답]
+const DUMMY_PEOPLE = [
+  ['w1', '민지', 'F', ['러닝', '전시', '집밥', '고양이', '저녁형']],
+  ['w2', '서연', 'F', ['여행', '영화', '러닝', '맛집', '아침형']],
+  ['w3', '지우', 'F', ['보드게임', '전시', '캠핑', '맛집', '저녁형']],
+  ['w4', '하은', 'F', ['영화', '여행', '고양이', '요가', '아침형']],
+  ['m1', '준호', 'M', ['여행', '영화', '맛집', '러닝', '아침형']],
+  ['m2', '현우', 'M', ['전시', '집밥', '고양이', '보드게임', '저녁형']],
+  ['m3', '도윤', 'M', ['캠핑', '보드게임', '전시', '맛집', '저녁형']],
+  ['m4', '태민', 'M', ['요가', '여행', '영화', '집밥', '아침형']],
+  ['w5', '유진', 'F', ['여행', '맛집', '아침형', '요가', '영화']],
+  ['w6', '소희', 'F', ['전시', '보드게임', '저녁형', '집밥', '고양이']],
+  ['w7', '다은', 'F', ['캠핑', '러닝', '맛집', '아침형', '여행']],
+  ['w8', '예린', 'F', ['영화', '고양이', '요가', '전시', '저녁형']],
+  ['m5', '민재', 'M', ['여행', '맛집', '영화', '러닝', '아침형']],
+  ['m6', '성훈', 'M', ['보드게임', '전시', '집밥', '저녁형', '캠핑']],
+  ['m7', '지호', 'M', ['캠핑', '러닝', '여행', '맛집', '요가']],
+  ['m8', '건우', 'M', ['고양이', '영화', '집밥', '저녁형', '보드게임']],
+  ['w9', '채원', 'F', ['전시', '영화', '저녁형', '고양이', '집밥']],
+  ['w10', '수아', 'F', ['러닝', '여행', '아침형', '맛집', '캠핑']],
+  ['w11', '나연', 'F', ['보드게임', '집밥', '요가', '영화', '저녁형']],
+  ['w12', '가은', 'F', ['맛집', '고양이', '전시', '여행', '아침형']],
+  ['m9', '동현', 'M', ['러닝', '캠핑', '여행', '아침형', '맛집']],
+  ['m10', '승민', 'M', ['전시', '고양이', '영화', '저녁형', '요가']],
+  ['m11', '우진', 'M', ['보드게임', '집밥', '영화', '저녁형', '전시']],
+  ['m12', '시우', 'M', ['맛집', '여행', '고양이', '아침형', '러닝']]
+];
+
+// 테이블별 호감과 선택 (여성 i, 남성 j는 0부터 센 순서)
+//   likeWM[i][j]: 여성 i → 남성 j 호감 / likeMW[j][i]: 남성 j → 여성 i 호감
+//   picksW[i]: 여성 i가 고른 남성 번호 / picksM[j]: 남성 j가 고른 여성 번호
+const DUMMY_TABLES = [
+  { name: '테이블 1', women: ['w1', 'w2', 'w3', 'w4'], men: ['m1', 'm2', 'm3', 'm4'],
+    likeWM: [[3, 2, 2, 1], [3, 3, 1, 2], [2, 3, 2, 1], [3, 1, 2, 2]],
+    likeMW: [[2, 3, 2, 3], [2, 3, 3, 1], [2, 1, 3, 2], [1, 2, 2, 3]],
+    picksW: [[0, 1], [0, 1], [1], [0, 3]], picksM: [[1, 3], [2, 1], [2], [3]] },
+  { name: '테이블 2', women: ['w5', 'w6', 'w7', 'w8'], men: ['m5', 'm6', 'm7', 'm8'],
+    likeWM: [[3, 2, 1, 2], [2, 3, 2, 1], [1, 2, 3, 3], [3, 1, 2, 2]],
+    likeMW: [[3, 2, 1, 3], [2, 3, 2, 1], [1, 2, 3, 2], [2, 1, 3, 2]],
+    picksW: [[0], [1, 2], [2], [0, 3]], picksM: [[0], [1], [2], [2]] },
+  { name: '테이블 3', women: ['w9', 'w10', 'w11', 'w12'], men: ['m9', 'm10', 'm11', 'm12'],
+    likeWM: [[2, 3, 2, 1], [3, 2, 1, 2], [2, 2, 3, 1], [1, 2, 2, 3]],
+    likeMW: [[2, 3, 1, 2], [2, 1, 3, 2], [1, 2, 3, 2], [2, 3, 1, 2]],
+    picksW: [[1], [0], [2], [3, 1]], picksM: [[1], [2], [2], [1]] }
+];
+
+// 민지(w1)에게 따로 정해 둔 값. 데모 대본이 이 값을 따라간다.
+const DUMMY_MINJI = {
+  retros: [['calm'], ['listen', 'calm'], ['calm'], []],
+  received: { w2: ['listen', 'calm'], w3: ['listen', 'laugh'], w4: ['ask'],
+              m1: ['listen'], m2: ['listen', 'ask'], m3: ['laugh', 'care'] },   // 태민(m4)은 응답 안 함
+  history: [
+    { label: '1회차', talks: 4, responders: 5, self: { calm: 4 }, others: { calm: 3, listen: 2, laugh: 1 } },
+    { label: '2회차', talks: 4, responders: 6, self: { calm: 3, listen: 1 }, others: { listen: 3, calm: 2, laugh: 1, ask: 1 } }
+  ]
+};
+
+// ---------------------------------------------------------------
+// 3. 더미 원본으로 DATA를 만든다
+//    DATA.survey          = 사전 설문 문항과 추천 질문 (DEFAULT_SURVEY 복사본)
+//    DATA.people[id]      = { name, gender, tags(설문 답), saju(오늘의 사주 한 줄), visits, history }
+//    DATA.tables          = [{ name, women: [id×4], men: [id×4] }]
+//    DATA.likes[a][b]     = a가 b에게 준 1차 호감 (1~3), 1:1 대화 직후
+//    DATA.likes2[a][b]    = a가 정 단계 짝 b에게 준 활동 뒤 호감 (1~3)
+//    DATA.picks[a]        = a의 최종 선택 [id]
+//    DATA.retros[a]       = a의 대화 메모, 대화 순서대로 [[키워드]×4]
+//    DATA.given[a][b]     = a가 b에게 남긴 긍정 키워드 [키워드]
+//    DATA.event           = { paid, noShow } 운영자 화면 숫자
+// ---------------------------------------------------------------
+function buildDummyData() {
+  const data = { survey: JSON.parse(JSON.stringify(DEFAULT_SURVEY)), people: {}, tables: [], likes: {}, likes2: {}, picks: {}, retros: {}, given: {}, event: { paid: 25, noShow: 1 } };
+
+  DUMMY_PEOPLE.forEach(([id, name, gender, tags], n) => {
+    data.people[id] = { name, gender, tags: tags.slice(), saju: SAJU_LINES[n % SAJU_LINES.length], visits: 1, history: [] };
+    data.likes[id] = {}; data.likes2[id] = {}; data.picks[id] = []; data.given[id] = {};
+    data.retros[id] = [0, 1, 2, 3].map(t => [KEYWORDS[(n + t) % KEYWORDS.length].id]);
+  });
+
+  DUMMY_TABLES.forEach(t => {
+    data.tables.push({ name: t.name, women: t.women.slice(), men: t.men.slice() });
+    t.women.forEach((w, i) => t.men.forEach((m, j) => {
+      data.likes[w][m] = t.likeWM[i][j];
+      data.likes[m][w] = t.likeMW[j][i];
+      // 활동 뒤 호감 (더미): 대부분 한 칸 오르고, 일부는 그대로, 드물게 내려간다. 3이 최고값이다.
+      const lift = (a, b) => ((a * 3 + b) % 7 === 0 ? -1 : (a + b) % 3 === 0 ? 0 : 1);
+      data.likes2[w][m] = Math.min(3, Math.max(1, t.likeWM[i][j] + lift(i, j)));
+      data.likes2[m][w] = Math.min(3, Math.max(1, t.likeMW[j][i] + lift(j + 1, i)));
+    }));
+    t.women.forEach((w, i) => { data.picks[w] = t.picksW[i].map(j => t.men[j]); });
+    t.men.forEach((m, j) => { data.picks[m] = t.picksM[j].map(i => t.women[i]); });
+
+    // 같은 테이블 7명끼리 남긴 키워드. 다섯 번에 한 번은 응답하지 않은 것으로 둔다.
+    const all = [...t.women, ...t.men];
+    all.forEach((to, r) => all.forEach((from, g) => {
+      if (from === to || (g + r) % 5 === 4) return;
+      data.given[from][to] = [KEYWORDS[(g * 3 + r * 5) % KEYWORDS.length].id];
+    }));
+  });
+
+  // 민지는 데모 대본에 맞춘 값으로 덮어쓴다
+  data.retros.w1 = DUMMY_MINJI.retros.map(k => k.slice());
+  Object.keys(data.given).forEach(from => { delete data.given[from].w1; });
+  Object.entries(DUMMY_MINJI.received).forEach(([from, keys]) => { data.given[from].w1 = keys.slice(); });
+  data.people.w1.visits = 3;
+  data.people.w1.history = JSON.parse(JSON.stringify(DUMMY_MINJI.history));
+
+  return data;
+}
+
+// 앱 전체가 쓰는 데이터. 새로고침하면 다시 더미 데이터로 돌아간다.
+let DATA = buildDummyData();
+
+</script>
+  <script>
+// logic.js
+// 화면과 상관없는 '규칙 계산'만 모아 둔 파일이다.
+// 공통점 찾기, 짝 배정, 서로 고른 쌍 찾기, 정 단계 후 호감 변화, 키워드 합산, 회차 지표.
+// 규칙을 바꾸고 싶으면 이 파일을 고친다. 화면 코드는 건드릴 필요가 없다.
+
+// ---------------------------------------------------------------
+// 1. 공통점 카드: 두 사람의 사전 설문(tags)에서 겹치는 것을 찾는다
+// ---------------------------------------------------------------
+function commonPoints(idA, idB) {
+  const a = (DATA.people[idA] && DATA.people[idA].tags) || [];
+  const b = (DATA.people[idB] && DATA.people[idB].tags) || [];
+  return a.filter(tag => b.includes(tag));
+}
+
+// 테이블의 공통점 개수 표 (여성 i × 남성 j)
+function commonMatrix(table) {
+  return table.women.map(w => table.men.map(m => commonPoints(w, m).length));
+}
+
+// DATA의 테이블 하나를 계산하기 쉬운 표 모양으로 바꾼다.
+// 아래 함수들은 이 모양(likeWM, likeMW, picksW, picksM)을 받는다.
+function tableView(t) {
+  const like = (a, b) => (DATA.likes[a] && DATA.likes[a][b]) || 2;   // 입력이 없으면 '괜찮았다'로 본다
+  return {
+    name: t.name, women: t.women, men: t.men,
+    likeWM: t.women.map(w => t.men.map(m => like(w, m))),
+    likeMW: t.men.map(m => t.women.map(w => like(m, w))),
+    picksW: t.women.map(w => (DATA.picks[w] || []).map(id => t.men.indexOf(id)).filter(i => i >= 0)),
+    picksM: t.men.map(m => (DATA.picks[m] || []).map(id => t.women.indexOf(id)).filter(i => i >= 0))
+  };
+}
+function liveTables() { return DATA.tables.map(tableView); }
+
+// ---------------------------------------------------------------
+// 2. 짝 배정 규칙
+//    점수 = (여→남 호감 + 남→여 호감) × 호감 가중치 + 공통점 개수 × 공통점 가중치
+//    4:4에서 가능한 짝 조합은 24가지뿐이라 전부 계산해서 합이 가장 큰 조합을 고른다.
+//    2라운드는 1라운드와 겹치지 않는 조합 중에서 다시 가장 큰 것을 고른다.
+// ---------------------------------------------------------------
+function scoreMatrix(table) {
+  const common = commonMatrix(table);
+  return table.women.map((w, i) =>
+    table.men.map((m, j) =>
+      (table.likeWM[i][j] + table.likeMW[j][i]) * CONFIG.weightLike +
+      common[i][j] * CONFIG.weightCommon
+    )
+  );
+}
+
+// [0,1,2,3]의 모든 순서를 만든다. perm[i] = 여성 i의 짝이 되는 남성 번호
+function permutations(n) {
+  if (n === 1) return [[0]];
+  const result = [];
+  permutations(n - 1).forEach(p => {
+    for (let pos = 0; pos <= p.length; pos++) {
+      result.push([...p.slice(0, pos), n - 1, ...p.slice(pos)]);
+    }
+  });
+  return result;
+}
+
+// 라운드 수만큼 짝을 정한다. 반환값: [1라운드 짝 배열, 2라운드 짝 배열, ...]
+function assignPairs(table, rounds) {
+  const scores = scoreMatrix(table);
+  const n = table.women.length;
+  const used = [];          // 이미 짝이었던 (여성, 남성) 조합
+  const result = [];
+
+  for (let r = 0; r < rounds; r++) {
+    let best = null;
+    let bestSum = -1;
+    permutations(n).forEach(perm => {
+      const repeats = perm.some((m, w) => used.includes(w + '-' + m));
+      if (repeats) return;
+      const sum = perm.reduce((acc, m, w) => acc + scores[w][m], 0);
+      if (sum > bestSum) { bestSum = sum; best = perm; }
+    });
+    if (!best) break;       // 더 이상 겹치지 않는 조합이 없으면 멈춘다
+    best.forEach((m, w) => used.push(w + '-' + m));
+    result.push(best);
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------
+// 3. 서로 고른 쌍 찾기
+// ---------------------------------------------------------------
+function mutualMatches(table) {
+  const pairs = [];
+  table.picksW.forEach((picks, w) => {
+    picks.forEach(m => {
+      if (table.picksM[m].includes(w)) pairs.push([w, m]);
+    });
+  });
+  return pairs;
+}
+
+// ---------------------------------------------------------------
+// 4. '정 단계 후 선택이 바뀌었는가' 판정 (연정사의 핵심 지표)
+//    likes : 이 사람이 상대 4명에게 준 1차 호감
+//    picks : 이 사람의 최종 선택
+//    바뀐 경우 ① 1차에서 '더 알고 싶다'(3)를 주지 않았던 사람을 최종에서 골랐다
+//             ② '더 알고 싶다'를 준 사람을 고르지 않았고, 선택 자리도 남아 있었다
+// ---------------------------------------------------------------
+function selectionChange(likes, picks) {
+  const top = likes.map((v, i) => (v === 3 ? i : -1)).filter(i => i >= 0);
+  const added = picks.filter(i => !top.includes(i));
+  const dropped = top.filter(i => !picks.includes(i));
+  const changed = added.length > 0 || (dropped.length > 0 && picks.length < CONFIG.maxPicks);
+  return { changed, added, dropped };
+}
+
+// ---------------------------------------------------------------
+// 5. 받은 키워드 합산. 응답자가 기준 인원보다 적으면 공개하지 않는다
+// ---------------------------------------------------------------
+function countKeywords(received) {
+  const counts = {};
+  received.forEach(r => r.keys.forEach(k => { counts[k] = (counts[k] || 0) + 1; }));
+  return {
+    responders: received.length,
+    visible: received.length >= CONFIG.minResponders,
+    counts
+  };
+}
+
+// 회고에서 내가 고른 키워드를 센다. retros = [['calm'], ['listen','calm'], ...]
+function countSelf(retros) {
+  const counts = {};
+  retros.forEach(keys => keys.forEach(k => { counts[k] = (counts[k] || 0) + 1; }));
+  return counts;
+}
+
+// ---------------------------------------------------------------
+// 6. 회차 지표 (운영자 화면)
+// ---------------------------------------------------------------
+function tableMetrics(table) {
+  const rounds = assignPairs(table, CONFIG.jeongRounds);
+  const matches = mutualMatches(table);
+  let changed = 0, added = 0, addedToPartner = 0;
+
+  // 여성 4명
+  table.women.forEach((_, w) => {
+    const c = selectionChange(table.likeWM[w], table.picksW[w]);
+    if (c.changed) changed++;
+    c.added.forEach(m => {
+      added++;
+      if (rounds.some(perm => perm[w] === m)) addedToPartner++;
+    });
+  });
+  // 남성 4명
+  table.men.forEach((_, m) => {
+    const c = selectionChange(table.likeMW[m], table.picksM[m]);
+    if (c.changed) changed++;
+    c.added.forEach(w => {
+      added++;
+      if (rounds.some(perm => perm[w] === m)) addedToPartner++;
+    });
+  });
+
+  const matchedPeople = new Set();
+  matches.forEach(([w, m]) => { matchedPeople.add('w' + w); matchedPeople.add('m' + m); });
+
+  return {
+    people: table.women.length + table.men.length,
+    changed, added, addedToPartner,
+    matchPairs: matches.length,
+    matchedPeople: matchedPeople.size
+  };
+}
+
+// ---------------------------------------------------------------
+// 6-1. 정 단계 후 호감 변화 (연정사의 핵심 지표)
+//      정 단계 짝끼리 1차 호감(대화 직후)과 활동 뒤 호감을 비교한다.
+//      1차에 이미 3(더 알고 싶다)이면 더 오를 수 없으니, '오른 비율'은 1차가 3 미만인 경우만 센다.
+// ---------------------------------------------------------------
+function likeLift(table) {
+  const rounds = assignPairs(tableView(table), CONFIG.jeongRounds);
+  const r = { ratings: 0, up: 0, same: 0, down: 0, room: 0, upInRoom: 0, rows: [] };
+  rounds.forEach((perm, round) => perm.forEach((m, w) => {
+    const pair = [table.women[w], table.men[m]];
+    [[pair[0], pair[1]], [pair[1], pair[0]]].forEach(([a, b]) => {
+      const before = (DATA.likes[a] || {})[b] || 2;
+      const after = (DATA.likes2 && DATA.likes2[a] || {})[b];
+      if (!after) return;                      // 아직 입력하지 않음
+      r.ratings++;
+      if (after > before) r.up++; else if (after < before) r.down++; else r.same++;
+      if (before < 3) { r.room++; if (after > before) r.upInRoom++; }
+      r.rows.push({ round: round + 1, from: a, to: b, before, after });
+    });
+  }));
+  return r;
+}
+function eventLift() {
+  const t = { ratings: 0, up: 0, same: 0, down: 0, room: 0, upInRoom: 0 };
+  DATA.tables.forEach(tb => { const x = likeLift(tb); Object.keys(t).forEach(k => { t[k] += x[k]; }); });
+  return t;
+}
+
+function eventMetrics(tables) {
+  const total = { people: 0, changed: 0, added: 0, addedToPartner: 0, matchPairs: 0, matchedPeople: 0 };
+  const perTable = tables.map(t => {
+    const m = tableMetrics(t);
+    Object.keys(total).forEach(k => { total[k] += m[k]; });
+    return { name: t.name, ...m };
+  });
+  return { total, perTable };
+}
+
+// ---------------------------------------------------------------
+// 7. 작은 도우미
+// ---------------------------------------------------------------
+function formatTime(seconds) {
+  const s = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const two = n => String(n).padStart(2, '0');
+  return h > 0 ? two(h) + ':' + two(m) + ':' + two(sec) : two(m) + ':' + two(sec);
+}
+
+// 받침에 맞춰 '을' 또는 '를'을 고른다 (예: 요가를, 캠핑을)
+function eulReul(word) {
+  const code = word.charCodeAt(word.length - 1);
+  if (code < 0xAC00 || code > 0xD7A3) return '을(를)';
+  return (code - 0xAC00) % 28 ? '을' : '를';
+}
+
+// 설문 보기 찾기 (보기 이름으로)
+function findOption(label) {
+  for (const q of DATA.survey.questions) {
+    const o = q.options.find(x => x.label === label);
+    if (o) return o;
+  }
+  return null;
+}
+
+// 그룹 게임 '누구일까 맞히기' 문제. 테이블에서 2~3명이 고른 답을 먼저, 없으면 1명이 고른 답을 쓴다.
+function quizForTable(t) {
+  const people = [...t.women, ...t.men];
+  const byLabel = {};
+  people.forEach(id => ((DATA.people[id] || {}).tags || []).forEach(tag => {
+    const o = findOption(tag);
+    if (o && o.skip) return;
+    (byLabel[tag] = byLabel[tag] || []).push(id);
+  }));
+  const rank = n => (n === 2 ? 0 : n === 3 ? 1 : n === 1 ? 2 : 9);
+  return Object.entries(byLabel)
+    .filter(([, ids]) => ids.length <= 3)
+    .sort((a, b) => rank(a[1].length) - rank(b[1].length) || a[0].localeCompare(b[0]))
+    .slice(0, 3)
+    .map(([label, ids]) => ({ label, ids }));
+}
+
+// 정 단계 r라운드(1부터)의 활동
+function activityFor(r) {
+  const list = CONFIG.activities;
+  return list[(Math.max(1, r) - 1) % list.length];
+}
+
+// 무작위로 주제 카드 하나를 고른다. 바로 전 주제와는 겹치지 않게 한다.
+function pickTopic(previous) {
+  const options = SONG_TOPICS.filter(t => t !== previous);
+  return options[Math.floor(Math.random() * options.length)];
+}
+
+// 사용자가 입력한 글자를 화면에 그대로 넣기 전에 HTML 기호를 바꿔 준다 (입력이 화면을 깨뜨리지 않게)
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// 곡 제목으로 유튜브 검색 주소를 만든다 (재생 기능 없이 검색 결과로만 연결)
+function searchLink(title) {
+  return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(title);
+}
+
+function percent(part, whole) {
+  return whole === 0 ? 0 : Math.round((part / whole) * 100);
+}
+
+</script>
+  <script>
+// participant.js
+// 참가자가 보는 화면을 만드는 파일이다. '나'는 state.me에 든 참가자 id다.
+// 함수 하나가 화면 하나이고, 화면에 넣을 HTML 문자열을 돌려준다.
+// 버튼의 data-action 값은 app.js의 ACTIONS에서 같은 이름의 함수를 찾아 실행한다.
+
+// ---------------------------------------------------------------
+// 도우미: 사람, 테이블, 순서
+// ---------------------------------------------------------------
+function person(id) { return DATA.people[id] || { name: id, gender: 'F', tags: [] }; }
+function nameOf(id) { return escapeHtml(person(id).name || '이름 없음'); }
+function keywordLabel(id, kind) { const k = KEYWORDS.find(x => x.id === id); return k ? k[kind] : id; }
+
+function tableOf(id) { return DATA.tables.find(t => t.women.includes(id) || t.men.includes(id)); }
+function myTable() { return tableOf(state.me); }
+function iAmWoman() { return myTable().women.includes(state.me); }
+// 이성 4명 (테이블에 적힌 순서)
+function opponents() { const t = myTable(); return iAmWoman() ? t.men : t.women; }
+// 같은 테이블의 나를 뺀 7명
+function tableMates() { const t = myTable(); return [...t.women, ...t.men].filter(id => id !== state.me); }
+
+// 1:1 대화 순서. 호스트 화면의 로테이션과 같다: r번째 대화에서 여성 i는 남성 (i + r) % 4와 앉는다.
+function talkOrder() {
+  const t = myTable();
+  if (iAmWoman()) {
+    const i = t.women.indexOf(state.me);
+    return [0, 1, 2, 3].map(r => t.men[(i + r) % 4]);
+  }
+  const j = t.men.indexOf(state.me);
+  return [0, 1, 2, 3].map(r => t.women[(j - r + 4) % 4]);
+}
+
+// 나와 상대의 공통점 카드 내용
+function commonCard(otherId) {
+  const commons = commonPoints(state.me, otherId);
+  // 공통점마다 첫 번째 질문, 그다음 두 번째 질문 … 순서로 골고루 뽑는다
+  const count = DATA.survey.questionCount || 3;
+  const questions = [];
+  for (let n = 0; n < 5 && questions.length < count; n++) {
+    commons.forEach(tag => {
+      const opt = findOption(tag);
+      const list = opt && opt.talk.length ? opt.talk
+        : (DATA.survey.custom || []).map(x => x.replace('{답}', tag));   // 직접 쓴 답이면 기본 질문 틀을 쓴다
+      if (list[n] && questions.length < count) questions.push(list[n]);
+    });
+  }
+  // 모자라면 일반 질문으로 채운다
+  (DATA.survey.general || []).forEach(q => { if (questions.length < count) questions.push(q); });
+  return { commons, questions };
+}
+function chips(list) { return list.map(t => `<span class="chip">${escapeHtml(t)}</span>`).join(''); }
+
+// ---------------------------------------------------------------
+// 0. 첫 화면, 운영자 메뉴, 참가자 고르기, 사전 설문
+// ---------------------------------------------------------------
+function screenHome() {
+  return `
+    <section class="hero">
+      <p class="eyebrow">연정사 戀情社</p>
+      <h1>함께 해 본 뒤 고르는<br>4:4 첫 만남</h1>
+      <p class="muted">${escapeHtml(CONFIG.eventTitle)}</p>
+    </section>
+    <button class="btn primary" data-action="go" data-screen="who">
+      참가자로 입장하기<small>QR로 들어온 참가자가 누르는 버튼</small>
+    </button>
+    <div class="spacer"></div>
+    <button class="ops-link" data-action="go" data-screen="ops">운영자 화면</button>`;
+}
+
+// 운영자 메뉴: 호스트 진행, 회차 지표, 데이터 입력
+function screenOps() {
+  return `
+    <p class="eyebrow">운영자</p>
+    <h1>운영자 화면</h1>
+    <p class="muted">${escapeHtml(CONFIG.eventTitle)}</p>
+    <div class="stack">
+      <button class="btn" data-action="go" data-screen="host">
+        호스트 진행<small>테이블 ${DATA.tables.length}개 타이머와 짝 배정</small>
+      </button>
+      <button class="btn" data-action="go" data-screen="admin">
+        회차 지표<small>누가 누구를 골랐나, 호감 변화, 노쇼</small>
+      </button>
+      <button class="btn" data-action="go" data-screen="data">
+        데이터 입력<small>참가자, 설문, 호감, 선택, 키워드</small>
+      </button>
+    </div>
+    <p class="note">처음에는 더미 데이터가 들어 있습니다. 데이터 입력에서 고치거나 참가자 화면에서 누른 값이
+    모든 화면에 반영됩니다. 새로고침하면 더미 데이터로 돌아가니, 남기려면 데이터 입력의 '저장·불러오기'를 쓰세요.</p>`;
+}
+
+// 참가자 고르기
+function screenWho() {
+  const groups = DATA.tables.map(t => `
+    <div class="card">
+      <strong>${escapeHtml(t.name)}</strong>
+      <div class="pick-grid">
+        ${[...t.women, ...t.men].map(id => `
+          <button class="who ${person(id).gender === 'M' ? 'm' : 'f'}" data-action="enterAs" data-id="${id}">
+            ${nameOf(id)}<small>${person(id).gender === 'M' ? '남' : '여'} · ${person(id).visits || 1}회째</small>
+          </button>`).join('')}
+      </div>
+    </div>`).join('');
+  return `
+    <p class="eyebrow">체크인</p>
+    <h1>이름을 눌러 주세요</h1>
+    <p class="muted">호스트가 신분증을 확인하고 이름표를 붙여 드린 뒤 자리를 안내해요. 누른 값은 그 사람의 기록으로 저장돼요.</p>
+    ${groups}`;
+}
+
+// 사전 설문. 문항과 보기는 DATA.survey에서 읽는다 (데이터 입력의 '설문' 탭에서 고친다)
+function screenSurvey() {
+  const answers = state.survey.answers;
+  const blocks = DATA.survey.questions.map(q => {
+    const picked = answers[q.id] || [];
+    const custom = state.survey.custom[q.id] || [];
+    const total = picked.length + custom.length;
+    const hint = q.type === 'multi'
+      ? `${q.min}~${q.max}개 골라 주세요 · ${total}개 선택`
+      : '하나만 골라 주세요';
+
+    const chip = o => `<button class="chip pick ${picked.includes(o.label) ? 'on' : ''}"
+        data-action="toggleSurvey" data-q="${q.id}" data-label="${escapeHtml(o.label)}">${escapeHtml(o.label)}</button>`;
+
+    // 보기에 분류(group)가 있으면 분류별로 묶어서 보여 준다
+    const groups = [];
+    q.options.forEach(o => {
+      const g = o.group || '';
+      let box = groups.find(x => x.name === g);
+      if (!box) { box = { name: g, list: [] }; groups.push(box); }
+      box.list.push(o);
+    });
+    const body = groups.map(g => `
+      ${g.name ? `<p class="group-name">${escapeHtml(g.name)}</p>` : ''}
+      <div class="chips">${g.list.map(chip).join('')}</div>`).join('');
+
+    const customBox = q.allowCustom && q.type === 'multi' ? `
+      <p class="group-name">직접 쓰기</p>
+      ${custom.length ? `<div class="chips">${custom.map(c => `
+        <button class="chip pick on" data-action="removeCustom" data-q="${q.id}" data-label="${escapeHtml(c)}">${escapeHtml(c)} ✕</button>`).join('')}</div>` : ''}
+      <div class="row gap">
+        <input id="custom-${q.id}" class="field" placeholder="예: 클라이밍, K리그, 재즈" maxlength="15">
+        <button class="btn small add-btn" data-action="addCustom" data-q="${q.id}">추가</button>
+      </div>` : '';
+
+    return `
+      <div class="card">
+        <strong>${escapeHtml(q.title)}</strong>
+        <p class="tiny">${hint}</p>
+        ${body}
+        ${customBox}
+      </div>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">사전 설문 · 1분</p>
+    <h1>${nameOf(state.me)} 님, 몇 가지만 알려 주세요</h1>
+    <p class="muted">답은 첫 그룹 게임 문제와, 같은 답을 고른 사람과의 ‘공통점 카드’에 쓰여요.</p>
+    ${blocks}
+    <div class="card">
+      <strong>오늘의 사주</strong>
+      <label class="form-row">
+        <span class="tiny">생년월일 (사주 한 줄을 만든 뒤 바로 지워요)</span>
+        <input id="birth" class="field" type="date" value="">
+      </label>
+    </div>
+    <button class="btn primary sticky" data-action="saveSurvey">저장하고 입장하기</button>`;
+}
+
+// 생년월일과 오늘 날짜로 오늘의 사주 한 줄을 고른다. 실제 사주 풀이가 아니라 재미용 규칙이다.
+function sajuToday(birthText) {
+  const today = new Date().toISOString().slice(0, 10);
+  const sum = (birthText + today).replace(/[^0-9]/g, '').split('').reduce((a, b) => a + Number(b), 0);
+  return SAJU_LINES[sum % SAJU_LINES.length];
+}
+
+// ---------------------------------------------------------------
+// 1-1. 오늘의 사주: 사전 설문에서 생년월일을 넣은 사람만 본다
+// ---------------------------------------------------------------
+function screenSaju() {
+  const saju = person(state.me).saju;
+  return `
+    <p class="eyebrow">연 단계 · 입장</p>
+    <h1>${nameOf(state.me)} 님의 오늘의 사주</h1>
+    <div class="card navy">
+      <strong>오늘의 사주</strong>
+      <p class="saju">${saju ? escapeHtml(saju) : '생년월일을 넣지 않았어요'}</p>
+    </div>
+    <p class="note">재미로 보는 한 줄이에요. 생년월일은 이 한 줄을 만든 뒤 지웠어요.</p>
+    <button class="btn primary sticky" data-action="go" data-screen="group">첫 20분 게임으로</button>`;
+}
+
+// ---------------------------------------------------------------
+// 1-2. 첫 20분: 8명 그룹 게임 '누구일까 맞히기'
+//      문제는 테이블 8명의 사전 설문 답으로 만든다. 정답은 호스트가 공개한다.
+// ---------------------------------------------------------------
+function screenGroup() {
+  const view = myTable();
+  const quiz = quizForTable(view);
+  const mates = [...view.women, ...view.men];
+  const shown = state.guessShown;
+
+  const blocks = quiz.map((q, n) => {
+    const mine = state.guess[n] || [];
+    const names = mates.map(id => {
+      const on = mine.includes(id);
+      const right = shown && q.ids.includes(id);
+      return `<button class="chip pick ${on ? 'on' : ''} ${right ? 'answer' : ''}"
+        data-action="toggleGuess" data-n="${n}" data-id="${id}">${nameOf(id)}${right ? ' ✓' : ''}</button>`;
+    }).join('');
+    const hit = mine.filter(id => q.ids.includes(id)).length;
+    return `
+      <div class="card">
+        <strong>문제 ${n + 1}</strong>
+        <p class="question">“이 테이블에서 ‘${escapeHtml(q.label)}’${eulReul(q.label)} 고른 사람은? (${q.ids.length}명)”</p>
+        <div class="chips">${names}</div>
+        ${shown ? `<p class="tiny">${q.ids.length}명 중 ${hit}명 맞혔어요</p>` : ''}
+      </div>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">연 단계 · 첫 20분 · ${escapeHtml(view.name)}</p>
+    <h1>누구일까 맞히기</h1>
+    <div class="card soft">
+      <strong>먼저 3분 · 첫 인사</strong>
+      <p>이름표를 보고 한 사람씩 <b>이름</b>과 <b>오늘 어떻게 왔는지</b> 한 마디만 말해요.</p>
+      <p class="tiny">좋아하는 것은 아직 말하지 마세요. 게임에서 맞혀 볼 거예요.</p>
+    </div>
+    <p class="muted">그다음 17분은 8명이 다 같이 하는 게임이에요. 사전 설문 답으로 문제가 나와요. 맞다고 생각하는 사람을 눌러 보세요.</p>
+    ${blocks || '<div class="card"><p class="tiny">설문 답이 모자라 문제를 만들 수 없어요</p></div>'}
+    <button class="btn" data-action="showGuess">${shown ? '정답 숨기기' : '정답 보기 (호스트가 공개)'}</button>
+    <button class="btn primary sticky" data-action="go" data-screen="card">게임 끝 · 1:1 대화 준비</button>`;
+}
+
+// ---------------------------------------------------------------
+// 1-3. 공통점 카드: 1:1 대화 4번 전에 오늘 만날 4명과의 공통점
+//      오늘의 사주는 제목 옆에 작게 다시 적어 둔다
+// ---------------------------------------------------------------
+function screenCard() {
+  const saju = person(state.me).saju;
+  const cards = talkOrder().map((o, r) => {
+    const c = commonCard(o);
+    return `
+      <div class="card">
+        <div class="row between">
+          <strong>${r + 1}번째 대화 · ${nameOf(o)}</strong>
+          <span class="badge">공통점 ${c.commons.length}개</span>
+        </div>
+        <div class="chips">${chips(c.commons)}</div>
+        <p class="tiny">추천 질문</p>
+        ${c.questions.map(q => `<p class="question">“${escapeHtml(q)}”</p>`).join('')}
+      </div>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">연 단계 · 1:1 대화 준비 · ${escapeHtml(myTable().name)}</p>
+    <div class="title-row">
+      <h1>오늘의 공통점 카드</h1>
+      ${saju ? `<span class="saju-mini">오늘의 사주 · ${escapeHtml(saju.split('.')[0])}</span>` : ''}
+    </div>
+    <p class="muted">이제 이성 4명과 10분씩 대화해요. 마지막 30초는 짧은 메모예요. 사전 설문 답이 겹치는 것과 추천 질문 ${DATA.survey.questionCount || 3}개를 보여 줘요.</p>
+    ${cards}
+    <button class="btn primary sticky" data-action="startTalk">1:1 대화 시작하기</button>`;
+}
+
+// ---------------------------------------------------------------
+// 2. 1:1 대화 중: 타이머 + 공통점 카드
+// ---------------------------------------------------------------
+function screenTalk() {
+  const r = state.talkIndex;
+  const o = talkOrder()[r];
+  const c = commonCard(o);
+  return `
+    <p class="eyebrow">연 단계 · 1:1 대화 ${r + 1} / 4</p>
+    <h1>${nameOf(o)} 님과 대화 중</h1>
+    <div class="timer" id="timer">${formatTime(state.remaining)}</div>
+    <div class="card">
+      <strong>둘의 공통점</strong>
+      <div class="chips">${c.commons.length ? chips(c.commons) : '<span class="tiny">겹치는 답이 없어요</span>'}</div>
+      <p class="tiny">추천 질문</p>
+      ${c.questions.map(q => `<p class="question">“${escapeHtml(q)}”</p>`).join('')}
+    </div>
+    <p class="note">시간이 지나면 자동으로 다음 화면으로 넘어가요.</p>
+    <button class="btn primary sticky" data-action="endTalk">대화 끝내기</button>`;
+}
+
+// ---------------------------------------------------------------
+// 3. 대화 직후: 1차 호감(비공개) + 대화 메모
+// ---------------------------------------------------------------
+function screenRetro() {
+  const r = state.talkIndex;
+  const o = talkOrder()[r];
+  const like = state.likes[o];
+  const mine = state.retros[r] || [];
+  const isLast = r === 3;
+
+  const likeButtons = [1, 2, 3].map(v => `
+    <button class="seg ${like === v ? 'on' : ''}" data-action="setLike" data-value="${v}">
+      ${LIKE_LABELS[v]}
+    </button>`).join('');
+
+  const keyChips = KEYWORDS.map(k => `
+    <button class="chip pick ${mine.includes(k.id) ? 'on' : ''}"
+            data-action="toggleRetro" data-key="${k.id}">${k.self}</button>`).join('');
+
+  return `
+    <p class="eyebrow">연 단계 · 대화 ${r + 1} / 4 기록</p>
+    <h1>${nameOf(o)} 님과의 대화, 어땠나요?</h1>
+    <div class="bar"><div class="bar-fill" id="retro-bar" style="width:100%"></div></div>
+    <p class="tiny" id="retro-text">대화 메모 · ${state.remaining}초 남음</p>
+
+    <div class="card">
+      <strong>1차 호감</strong>
+      <p class="tiny">상대에게 보이지 않아요. 짝 배정에만 반영돼요.</p>
+      <div class="segs">${likeButtons}</div>
+    </div>
+
+    <div class="card">
+      <strong>이번 대화에서 나는</strong>
+      <p class="tiny">최대 ${CONFIG.maxKeywords}개. 리포트의 ‘내가 느낀 나’가 돼요.</p>
+      <div class="chips">${keyChips}</div>
+    </div>
+
+    <button class="btn primary" data-action="nextTalk" ${like ? '' : 'disabled'}>
+      ${isLast ? '정 단계로 가기' : '다음 대화로'}
+    </button>
+    <button class="link" data-action="skipTalks">(데모) 남은 대화는 입력된 데이터로 채우고 정 단계로</button>`;
+}
+
+// ---------------------------------------------------------------
+// 4. 정 단계: 짝 배정과 나란히 하는 활동
+// ---------------------------------------------------------------
+function screenJeong() {
+  if (state.jeongRound === 0) {
+    return `
+      <p class="eyebrow">정 단계</p>
+      <div class="center tall">
+        <div class="spinner"></div>
+        <h1>짝을 배정하고 있어요</h1>
+        <p class="muted">공통점과 대화 기록을 함께 봅니다</p>
+      </div>`;
+  }
+
+  const partners = myPartners();              // 라운드별 짝 id
+  const r = state.jeongRound;
+  const total = partners.length;
+  const partner = nameOf(partners[r - 1]);
+
+  const roundList = partners.map((p, idx) => {
+    const n = idx + 1;
+    const label = n < r ? `${nameOf(p)} · 끝` : n === r ? `${nameOf(p)} · 진행 중` : '끝나면 공개';
+    return `<span class="badge ${n === r ? 'on' : ''}">${n}라운드 ${label}</span>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">정 단계 · ${r}라운드 / ${total}</p>
+    <h1>${partner} 님과 함께해요</h1>
+    <div class="chips">${roundList}</div>
+    <div class="timer" id="timer">${formatTime(state.remaining)}</div>
+    ${activityBlock(r, partner)}
+    <div class="card">
+      <strong>활동해 보니 ${partner} 님은?</strong>
+      <p class="tiny">상대에게 보이지 않아요. 대화 직후 호감과 비교하는 데만 써요.</p>
+      <div class="segs">${[1, 2, 3].map(v => `
+        <button class="seg ${state.likes2[partners[r - 1]] === v ? 'on' : ''}" data-action="setLike2" data-value="${v}">${LIKE_LABELS[v]}</button>`).join('')}
+      </div>
+    </div>
+    <p class="note">배정 이유는 알려 드리지 않아요. 누가 누구에게 호감을 표시했는지도 보이지 않습니다.</p>
+    <button class="btn primary sticky" data-action="nextJeong">
+      ${r < total ? `${r}라운드 끝내기 · 짝 바꾸기` : '활동 끝내기 · 선택하러 가기'}
+    </button>`;
+}
+
+// 정 단계 활동 안내. 플레이리스트면 주제 카드와 입력 칸을, 엽서면 안내 문구를 보여 준다.
+function activityBlock(r, partner) {
+  const act = activityFor(r);
+  if (act.type !== 'playlist') {
+    return `
+      <div class="card navy">
+        <strong>오늘의 활동 · ${escapeHtml(act.name)}</strong>
+        <p>${escapeHtml(act.guide)}</p>
+        ${(act.hints || []).map(h => `<p class="question">${escapeHtml(h)}</p>`).join('')}
+      </div>`;
+  }
+
+  const songs = state.playlist.filter(s => s.round === r);
+  const list = songs.length
+    ? songs.map(s => `
+        <div class="song">
+          <span class="tiny">${escapeHtml(s.topic)}</span>
+          <strong>${escapeHtml(s.title)}</strong>
+          <span class="tiny">${s.who === 'me' ? nameOf(state.me) : escapeHtml(s.partner)} · ${escapeHtml(s.reason || '이유 없음')}</span>
+        </div>`).join('')
+    : '<p class="tiny">아직 담은 노래가 없어요.</p>';
+
+  return `
+    <div class="card navy">
+      <strong>오늘의 활동 · ${escapeHtml(act.name)}</strong>
+      <p>${escapeHtml(act.guide)}</p>
+    </div>
+
+    <div class="topic-card">
+      <p class="tiny">주제 카드</p>
+      <p class="topic">${escapeHtml(state.topic)}</p>
+      <button class="btn small" data-action="nextTopic">다른 주제 뽑기</button>
+    </div>
+
+    <div class="card">
+      <strong>떠오른 노래 담기</strong>
+      <div class="segs two">
+        <button class="seg ${state.songWho === 'me' ? 'on' : ''}" data-action="setSongWho" data-who="me">${nameOf(state.me)}</button>
+        <button class="seg ${state.songWho === 'partner' ? 'on' : ''}" data-action="setSongWho" data-who="partner">${partner}</button>
+      </div>
+      <input id="song-title" class="field" placeholder="노래 제목 - 가수" maxlength="60">
+      <input id="song-reason" class="field" placeholder="고른 이유 한 줄 (선택)" maxlength="60">
+      <button class="btn primary" data-action="addSong">목록에 담기</button>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <strong>${nameOf(state.me)} · ${partner}의 플레이리스트</strong>
+        <span class="badge">${songs.length}곡</span>
+      </div>
+      ${list}
+    </div>
+    <button class="link" data-action="fillSongs">(데모) 예시로 채우기</button>`;
+}
+
+// ---------------------------------------------------------------
+// 5. 사 단계: 최종 선택 + 같은 테이블 7명에게 긍정 키워드
+// ---------------------------------------------------------------
+function screenPick() {
+  const partners = myPartners();
+
+  const cards = opponents().map(o => {
+    const on = state.picks.includes(o);
+    const round = partners.indexOf(o);
+    const like = (DATA.likes[state.me] || {})[o];
+    return `
+      <button class="person ${on ? 'on' : ''}" data-action="togglePick" data-id="${o}">
+        <span class="person-name">${nameOf(o)}</span>
+        <span class="person-tags">
+          <span class="badge">대화 직후: ${LIKE_LABELS[like] || '기록 없음'}</span>
+          ${round >= 0 ? `<span class="badge on">정 ${round + 1}라운드 함께</span>` : ''}
+        </span>
+        <span class="check">${on ? '선택됨' : '선택'}</span>
+      </button>`;
+  }).join('');
+
+  const rows = tableMates().map(id => {
+    const given = state.given[id] || [];
+    const open = state.openPerson === id;
+    const list = open ? `<div class="chips">${KEYWORDS.map(k => `
+        <button class="chip pick ${given.includes(k.id) ? 'on' : ''}"
+                data-action="toggleGiven" data-person="${id}" data-key="${k.id}">${k.other}</button>`).join('')}</div>` : '';
+    return `
+      <div class="card slim">
+        <button class="row between plain" data-action="openPerson" data-person="${id}">
+          <strong>${nameOf(id)}</strong>
+          <span class="tiny">${given.length ? given.map(k => keywordLabel(k, 'other')).join(', ') : '키워드 고르기'}</span>
+        </button>
+        ${list}
+      </div>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">사 단계 · 최종 선택</p>
+    <h1>다시 만나고 싶은 사람</h1>
+    <p class="muted">최대 ${CONFIG.maxPicks}명. 비공개로 제출되고, 서로 고른 경우에만 연락 수단이 공개돼요.</p>
+    ${cards}
+    <p class="tiny right">선택 ${state.picks.length} / ${CONFIG.maxPicks}</p>
+
+    <h2>전원에게 긍정 키워드 남기기</h2>
+    <p class="muted">같은 테이블 7명에게 남겨요. ${CONFIG.minResponders}명 이상이 응답한 사람에게만 합산해서 보여 줍니다.</p>
+    ${rows}
+    <button class="link" data-action="fillGiven">(데모) 키워드 자동으로 채우기</button>
+    <button class="btn primary sticky" data-action="submitPicks">제출하기</button>`;
+}
+
+// ---------------------------------------------------------------
+// 6. 결과: 서로 고른 사람이 있는지. 8명이 모두 제출하면 그 자리에서 바로 공개한다
+// ---------------------------------------------------------------
+function myMatches() {
+  return myPicks().filter(o => (DATA.picks[o] || []).includes(state.me));
+}
+
+function screenResult() {
+  const mine = myMatches();
+
+  if (state.sampleMatched) {
+    return `
+      <p class="eyebrow">결과 · 예시 화면</p>
+      <div class="center">
+        <h1>서로 고른 사람이 있어요</h1>
+        <div class="card navy">
+          <strong>○○ 님</strong>
+          <p>미리 등록한 연락 수단만 공개돼요.</p>
+          <p class="question">오픈채팅 링크 (예시)</p>
+        </div>
+        <p class="note">웹앱 안에는 채팅 기능이 없어요. 연락은 두 사람이 직접 합니다.</p>
+      </div>
+      <button class="btn" data-action="toggleSample">실제 결과로 돌아가기</button>`;
+  }
+
+  if (mine.length > 0) {
+    return `
+      <p class="eyebrow">결과 · 모두 제출 완료</p>
+      <div class="center">
+        <h1>서로 고른 사람이 있어요</h1>
+        ${mine.map(o => `
+          <div class="card navy">
+            <strong>${nameOf(o)} 님</strong>
+            <p>미리 등록한 연락 수단만 공개돼요.</p>
+            <p class="question">오픈채팅 링크 (예시)</p>
+          </div>`).join('')}
+        <p class="note">웹앱 안에는 채팅 기능이 없어요. 연락은 두 사람이 직접 합니다.</p>
+      </div>
+      <button class="btn primary" data-action="go" data-screen="report">내 리포트 보기</button>`;
+  }
+
+  return `
+    <p class="eyebrow">결과 · 모두 제출 완료</p>
+    <div class="center tall">
+      <h1>이번에는 서로 고른<br>사람이 없었어요</h1>
+      <p class="muted">내가 고른 사람: ${myPicks().map(nameOf).join(', ') || '없음'}</p>
+      <div class="card">
+        <strong>그래도 남는 것이 있어요</strong>
+        <p>오늘 함께한 사람들이 남긴 키워드로 ${nameOf(state.me)} 님의 리포트를 만들었어요.</p>
+      </div>
+    </div>
+    <button class="btn primary" data-action="go" data-screen="report">내 리포트 보기</button>
+    <button class="link" data-action="toggleSample">(데모) 매칭된 경우의 화면 보기</button>`;
+}
+
+// ---------------------------------------------------------------
+// 8. 익명 리포트: 내가 느낀 나 vs 상대가 본 나, 3회 누적
+// ---------------------------------------------------------------
+// 같은 테이블 사람들이 나에게 남긴 키워드
+function receivedByMe() {
+  return tableMates()
+    .map(from => ({ from, keys: ((DATA.given[from] || {})[state.me]) || [] }))
+    .filter(r => r.keys.length > 0);
+}
+
+function screenReport() {
+  const tabs = `
+    <div class="tabs">
+      <button class="tab ${state.reportTab === 'now' ? 'on' : ''}" data-action="setTab" data-tab="now">이번 회차</button>
+      <button class="tab ${state.reportTab === 'all' ? 'on' : ''}" data-action="setTab" data-tab="all">3회 누적</button>
+    </div>`;
+  const body = state.reportTab === 'now' ? reportNow() : reportAll();
+  return `
+    <p class="eyebrow">익명 리포트 · ${nameOf(state.me)}</p>
+    <h1>내가 느낀 나 vs<br>상대가 본 나</h1>
+    ${tabs}
+    ${body}`;
+}
+
+function reportNow() {
+  const others = countKeywords(receivedByMe());
+  const self = countSelf(myRetros());
+  const talks = 4;
+
+  if (!others.visible) {
+    return `<div class="card"><p>응답이 ${others.responders}명이라 ${CONFIG.minResponders}명보다 적어서, 이번에는 키워드를 보여 드리지 않아요.</p></div>
+      ${playlistReport()}`;
+  }
+
+  const ids = KEYWORDS.map(k => k.id)
+    .filter(id => (others.counts[id] || 0) + (self[id] || 0) > 0)
+    .sort((a, b) => (others.counts[b] || 0) - (others.counts[a] || 0));
+
+  const rows = ids.map(id => {
+    const o = others.counts[id] || 0;
+    const s = self[id] || 0;
+    return `
+      <div class="compare">
+        <strong>${keywordLabel(id, 'other')}</strong>
+        <div class="compare-row">
+          <span class="tiny">나</span>
+          <div class="bar"><div class="bar-fill self" style="width:${percent(s, talks)}%"></div></div>
+          <span class="tiny">${s} / ${talks}번</span>
+        </div>
+        <div class="compare-row">
+          <span class="tiny">상대</span>
+          <div class="bar"><div class="bar-fill" style="width:${percent(o, others.responders)}%"></div></div>
+          <span class="tiny">${o} / ${others.responders}명</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  const top = ids[0];
+  const insight = `나는 ‘${keywordLabel(top, 'self')}’를 대화 4번 중 ${self[top] || 0}번 골랐는데,
+    응답한 ${others.responders}명 중 ${others.counts[top] || 0}명이 ‘${keywordLabel(top, 'other')}’를 골랐어요.`;
+
+  // 정 단계 짝에게 준 호감이 대화 직후와 활동 뒤에 어떻게 달라졌는지
+  const changeText = myPartners().map((p, i) => {
+    const before = (DATA.likes[state.me] || {})[p] || 2;
+    const after = (DATA.likes2[state.me] || {})[p];
+    if (!after) return `<p>${i + 1}라운드 ${nameOf(p)} 님 · 활동 뒤 호감을 남기지 않았어요</p>`;
+    const mark = after > before ? '올랐어요' : after < before ? '내려갔어요' : '그대로예요';
+    return `<p>${i + 1}라운드 ${nameOf(p)} 님 · ${LIKE_LABELS[before]} → <b>${LIKE_LABELS[after]}</b> (${mark})</p>`;
+  }).join('');
+
+  return `
+    <p class="muted">같은 테이블 7명 중 ${others.responders}명이 응답했어요.
+    ${CONFIG.minResponders}명 이상이라 합산해서 보여 드려요. 누가 무엇을 골랐는지는 보이지 않아요.</p>
+    <div class="card navy"><p>${insight}</p></div>
+    <div class="card">${rows}</div>
+    <div class="card">
+      <strong>함께 해 본 뒤 내 호감은</strong>
+      ${changeText}
+    </div>
+    ${playlistReport()}`;
+}
+
+// 정 단계에서 함께 만든 플레이리스트. 제목을 누르면 유튜브 검색으로 연결된다.
+function playlistReport() {
+  if (state.playlist.length === 0) return '';
+  const rows = state.playlist.map(s => `
+    <a class="song link-row" href="${searchLink(s.title)}" target="_blank" rel="noopener">
+      <span class="tiny">${escapeHtml(s.topic)} · ${escapeHtml(s.partner)} 님과</span>
+      <strong>${escapeHtml(s.title)}</strong>
+      <span class="tiny">${escapeHtml(s.reason || '')}</span>
+    </a>`).join('');
+  return `
+    <div class="card">
+      <strong>오늘 함께 만든 플레이리스트</strong>
+      <p class="tiny">노래 제목을 누르면 유튜브 검색으로 연결돼요. 집에 가는 길에 들어 보세요.</p>
+      ${rows}
+    </div>`;
+}
+
+function reportAll() {
+  const me = person(state.me);
+  const history = me.history || [];
+  if ((me.visits || 1) < 3 || history.length < 2) {
+    return `<div class="card"><p>3회 참여하면 누적 리포트가 열려요. 지금은 ${me.visits || 1}회째예요.</p>
+      <p class="tiny">지난 회차 기록은 데이터 입력의 ‘참가자’ 탭에서 참여 횟수와 함께 관리해요.</p></div>`;
+  }
+  const nowOthers = countKeywords(receivedByMe());
+  const sessions = [
+    ...history.slice(-2),
+    { label: '이번', talks: 4, responders: nowOthers.responders, self: countSelf(myRetros()), others: nowOthers.counts }
+  ];
+  const ids = ['listen', 'calm', 'ask', 'laugh'];
+
+  const rows = ids.map(id => {
+    const cols = sessions.map(s => {
+      const p = percent(s.others[id] || 0, s.responders);
+      return `
+        <div class="col">
+          <div class="col-bar"><div class="col-fill" style="height:${p}%"></div></div>
+          <span class="tiny">${escapeHtml(s.label)}</span>
+          <span class="tiny">${s.others[id] || 0}/${s.responders}명</span>
+        </div>`;
+    }).join('');
+    return `<div class="trend"><strong>${keywordLabel(id, 'other')}</strong><div class="cols">${cols}</div></div>`;
+  }).join('');
+
+  const first = sessions[0];
+  const last = sessions[sessions.length - 1];
+  const diff = id => percent(last.others[id] || 0, last.responders) - percent(first.others[id] || 0, first.responders);
+  const up = ids.slice().sort((a, b) => diff(b) - diff(a))[0];
+  const down = ids.slice().sort((a, b) => diff(a) - diff(b))[0];
+
+  return `
+    <p class="muted">세 번 참여하는 동안 상대가 본 나의 변화예요. 지난 두 회차는 예시 데이터입니다.</p>
+    <div class="card navy">
+      <p>세 번 사이에 가장 많이 늘어난 것은 ‘${keywordLabel(up, 'other')}’,
+      가장 많이 줄어든 것은 ‘${keywordLabel(down, 'other')}’예요.</p>
+    </div>
+    <div class="card">${rows}</div>
+    <p class="note">다음 회차 신청과 결제는 문토에서 합니다. 이 웹앱에는 결제 기능이 없어요.</p>`;
+}
+
+</script>
+  <script>
+// host.js
+// 호스트 화면(테이블 3개 진행)과 운영자 화면(회차 지표)을 만드는 파일이다.
+
+// ---------------------------------------------------------------
+// 1. 회차 진행 순서. 연 60분 → 쉬는 시간 10분 → 정 50분 → 사 10분 (체크인 10분 별도)
+// ---------------------------------------------------------------
+function buildHostSteps() {
+  const steps = [
+    { key: 'checkin', label: '시작 전 · 체크인 · 이름표 붙이기', seconds: 10 * 60 },
+    { key: 'intro', label: '연 ① 첫 인사 · 이름과 한 마디', seconds: 3 * 60 },
+    { key: 'group', label: '연 ② 그룹 게임 · 누구일까 맞히기', seconds: 17 * 60 }
+  ];
+  for (let r = 0; r < 4; r++) {
+    steps.push({ key: 'talk', round: r, label: `연 ③ 1:1 대화 ${r + 1} / 4`, seconds: CONFIG.talkSeconds });
+    steps.push({ key: 'note', round: r, label: '호감·대화 메모 · 자리 이동', seconds: CONFIG.retroSeconds });
+  }
+  steps.push({ key: 'break', label: '쉬는 시간 10분 · 짝 배정', seconds: 10 * 60 });
+  for (let r = 0; r < CONFIG.jeongRounds; r++) {
+    // 2라운드는 짝을 바꿔 앉는 것부터 시작한다 (따로 이동 시간을 두지 않는다)
+    steps.push({ key: 'jeong', round: r, label: r === 0 ? `정 ${r + 1}라운드` : `정 ${r + 1}라운드 · 짝 바꿔 앉기`, seconds: CONFIG.jeongSeconds });
+  }
+  steps.push({ key: 'sa', label: '사 · 쉬면서 최종 선택과 키워드', seconds: 10 * 60 });
+  steps.push({ key: 'done', label: '회차 종료 · 결과 바로 공개', seconds: 0 });
+  return steps;
+}
+let HOST_STEPS = buildHostSteps();
+// 전체 진행 시간(분)
+let HOST_TOTAL_MIN = Math.round(HOST_STEPS.reduce((sum, s) => sum + s.seconds, 0) / 60);
+// 데이터 입력 화면에서 시간이나 라운드 수를 바꾸면 진행 순서를 다시 만든다
+function refreshHostSteps() {
+  HOST_STEPS = buildHostSteps();
+  HOST_TOTAL_MIN = Math.round(HOST_STEPS.reduce((sum, s) => sum + s.seconds, 0) / 60);
+  if (typeof state !== 'undefined') state.host = { step: 0, remaining: HOST_STEPS[0].seconds, running: false, fast: false, matched: false };
+}
+
+// 1:1 대화 r번째에 여성 i는 남성 (i + r) % 4 와 앉는다 (한 칸씩 돌아가는 로테이션)
+function rotationPairs(table, r) {
+  return table.women.map((w, i) => [w, table.men[(i + r) % 4]]);
+}
+// 정 단계 r라운드의 짝
+function jeongPairs(table, r) {
+  const perm = assignPairs(table, CONFIG.jeongRounds)[r];
+  return table.women.map((w, i) => [w, table.men[perm[i]]]);
+}
+function pairText(pairs) {
+  return pairs.map(([w, m]) => `<span class="pair">${nameOf(w)} · ${nameOf(m)}</span>`).join('');
+}
+
+// ---------------------------------------------------------------
+// 2. 호스트 화면: 타이머 하나로 테이블 3개를 같이 진행한다
+// ---------------------------------------------------------------
+function screenHost() {
+  const h = state.host;
+  const step = HOST_STEPS[h.step];
+  const tables = liveTables();
+
+  const tableCards = tables.map(table => {
+    let status = '';
+    let pairs = '';
+    if (step.key === 'checkin') {
+      status = '체크인 8 / 8 · 이름표 완료';
+    } else if (step.key === 'intro') {
+      // 한 사람씩 이름과 한 마디. 좋아하는 것은 게임에서 알게 되도록 말하지 않는다
+      status = '한 사람씩 15초 · 이름과 ‘오늘 어떻게 왔는지’ 한 마디';
+      const t = DATA.tables.find(x => x.name === table.name);
+      pairs = [...t.women, ...t.men].map(id => `<span class="pair">${nameOf(id)}</span>`).join('');
+    } else if (step.key === 'group') {
+      // 그룹 게임 문제와 정답. 정답은 호스트 화면에만 보인다.
+      const view = DATA.tables.find(t => t.name === table.name);
+      const quiz = quizForTable(view);
+      status = '누구일까 맞히기 · 문제를 읽어 주세요';
+      pairs = quiz.length
+        ? quiz.map((q, n) => `<div class="quiz"><b>문제 ${n + 1}</b> 이 테이블에서 ‘${escapeHtml(q.label)}’${eulReul(q.label)} 고른 사람은? (${q.ids.length}명)
+            <span class="tiny">정답: ${q.ids.map(nameOf).join(', ')}</span></div>`).join('')
+        : '<span class="tiny">설문 답이 모자라 문제를 만들 수 없어요</span>';
+    } else if (step.key === 'talk') {
+      status = `1:1 대화 ${step.round + 1}번째 자리`;
+      pairs = pairText(rotationPairs(table, step.round));
+    } else if (step.key === 'note') {
+      status = step.round < 3 ? '기록 중 · 다음 자리 안내' : '기록 중 · 마지막 대화 끝';
+      if (step.round < 3) pairs = pairText(rotationPairs(table, step.round + 1));
+    } else if (step.key === 'break') {
+      // 쉬는 시간에 운영자가 '짝 배정하기'를 누르면 정 단계 짝이 정해진다
+      if (!h.matched) {
+        status = '호감 기록 8 / 8 · 짝 배정 전';
+      } else {
+        status = '짝 배정 완료 · 정 단계 시작 때 참가자 화면에 공개';
+        pairs = Array.from({ length: CONFIG.jeongRounds }, (_, r) =>
+          `<p class="tiny">${r + 1}라운드</p>${pairText(jeongPairs(table, r))}`).join('');
+      }
+    } else if (step.key === 'jeong') {
+      status = `${activityFor(step.round + 1).name} 진행 중`;
+      pairs = pairText(jeongPairs(table, step.round));
+    } else if (step.key === 'swap') {
+      status = `자리 이동 · ${step.round + 1}라운드 짝`;
+      pairs = pairText(jeongPairs(table, step.round));
+    } else if (step.key === 'sa') {
+      status = '선택과 키워드 입력 중';
+    } else {
+      status = '제출 8 / 8';
+    }
+    return `
+      <div class="card">
+        <div class="row between">
+          <strong>${escapeHtml(table.name)}</strong>
+          <span class="timer-small" data-host-timer>${formatTime(h.remaining)}</span>
+        </div>
+        <p class="tiny">${status}</p>
+        <div class="pairs">${pairs}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">호스트 화면 · 테이블 ${DATA.tables.length}개 · ${DATA.tables.length * 8}명</p>
+    <h1>${step.label}</h1>
+    <div class="timer" data-host-timer>${formatTime(h.remaining)}</div>
+    <p class="tiny center-text">${h.step + 1} / ${HOST_STEPS.length} 단계 · 전체 ${HOST_TOTAL_MIN}분 (체크인 10분 포함)</p>
+    <div class="row gap">
+      <button class="btn small ${h.running ? '' : 'primary'}" data-action="hostToggle">${h.running ? '일시정지' : '시작'}</button>
+      <button class="btn small" data-action="hostNext">다음 단계</button>
+      <button class="btn small ${h.fast ? 'primary' : ''}" data-action="hostFast">${h.fast ? '60배속 켜짐' : '(데모) 60배속'}</button>
+    </div>
+    <button class="link" data-action="hostJump">(데모) 쉬는 시간 · 짝 배정 단계로 건너뛰기</button>
+    ${step.key === 'break' ? `
+    <div class="card soft">
+      <strong>쉬는 시간에 할 일 · 정 단계 짝 배정</strong>
+      <p class="tiny">연 단계 호감과 공통점으로 테이블 ${DATA.tables.length}개의 짝을 한 번에 정해요. 점수 = 서로 준 호감 × ${CONFIG.weightLike} + 공통점 수 × ${CONFIG.weightCommon}</p>
+      <button class="btn primary" data-action="hostMatch">${h.matched ? '다시 계산하기' : '짝 배정하기'}</button>
+    </div>` : ''}
+    ${tableCards}
+    <p class="note">타이머와 짝 배정을 이 화면 하나로 모든 테이블에 적용합니다.
+    참가자 화면에는 짝만 보이고, 배정 이유와 호감 기록은 보이지 않습니다.</p>`;
+}
+
+// ---------------------------------------------------------------
+// 3. 운영자 화면: 누가 누구를 골랐는지, 서로 고른 쌍, 회차 지표
+//    선택 내용은 운영자만 본다. 서로 고른 쌍에게 연락 수단을 공개하는 데 쓴다.
+// ---------------------------------------------------------------
+function screenAdmin() {
+  const m = eventMetrics(liveTables());
+  const t = m.total;
+
+  // 테이블마다 서로 고른 쌍과, 한 사람씩 누구를 골랐는지
+  const tableBlocks = DATA.tables.map(tb => {
+    const view = tableView(tb);
+    const pairs = mutualMatches(view).map(([w, mm]) => [tb.women[w], tb.men[mm]]);
+    const isMutual = (a, b) => (DATA.picks[a] || []).includes(b) && (DATA.picks[b] || []).includes(a);
+    const all = [...tb.women, ...tb.men];
+    const received = id => all.filter(x => (DATA.picks[x] || []).includes(id)).length;
+
+    const rows = all.map(id => {
+      const picks = DATA.picks[id] || [];
+      const picked = picks.length
+        ? picks.map(o => isMutual(id, o) ? `<b class="mutual">${nameOf(o)} · 서로</b>` : nameOf(o)).join(', ')
+        : '<span class="tiny">고르지 않음</span>';
+      return `<tr><td><b>${nameOf(id)}</b></td><td>${picked}</td><td class="num">${received(id)}</td></tr>`;
+    }).join('');
+
+    return `
+      <div class="card">
+        <div class="row between">
+          <strong>${escapeHtml(tb.name)}</strong>
+          <span class="badge ${pairs.length ? 'on' : ''}">서로 고른 쌍 ${pairs.length}</span>
+        </div>
+        <div class="chips">${pairs.map(([w, mm]) => `<span class="chip">${nameOf(w)} · ${nameOf(mm)}</span>`).join('') || '<span class="tiny">서로 고른 쌍이 없어요</span>'}</div>
+        <table class="table picks">
+          <tr><th>참가자</th><th>고른 사람</th><th class="num">받은 선택</th></tr>
+          ${rows}
+        </table>
+      </div>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">운영자 화면 · ${escapeHtml(CONFIG.eventTitle)}</p>
+    <h1>누가 누구를 골랐나</h1>
+    <p class="muted">서로 고른 쌍에게만 연락 수단을 공개해요. 이 화면은 운영자만 봅니다.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <p class="tiny">서로 고른 쌍</p>
+        <p class="mid">${t.matchPairs}쌍</p>
+        <p class="tiny">${t.matchedPeople} / ${t.people}명이 1명 이상과 매칭</p>
+      </div>
+      <div class="card">
+        <p class="tiny">노쇼</p>
+        <p class="mid">${DATA.event.noShow}명</p>
+        <p class="tiny">결제 ${DATA.event.paid}명 중 · ${percent(DATA.event.noShow, DATA.event.paid)}%</p>
+      </div>
+    </div>
+
+    ${tableBlocks}
+
+    ${(() => {
+      const L = eventLift();
+      return `
+    <div class="card">
+      <p class="tiny">정 단계 후 호감이 오른 비율 (사업 검증용 지표)</p>
+      <p class="mid">${percent(L.upInRoom, L.room)}% <small class="tiny">${L.upInRoom} / ${L.room}건</small></p>
+      <p class="tiny">정 단계 짝에게 준 호감을 대화 직후와 활동 뒤로 비교했어요. 대화 직후 이미 ‘더 알고 싶다’였던 경우는 더 오를 수 없어서 뺐어요.</p>
+      <p class="tiny">전체 ${L.ratings}건 · 오름 ${L.up} · 그대로 ${L.same} · 내려감 ${L.down}</p>
+    </div>`;
+    })()}
+    <p class="note">데이터 입력 화면의 값과 참가자 화면에서 제출한 값을 함께 반영합니다.</p>`;
+}
+
+</script>
+  <script>
+// editor.js
+// '데이터 입력' 화면. 회차 설정, 사전 설문 문항, 참가자, 호감, 선택, 키워드, 회고를 직접 고친다.
+// 고친 값은 DATA(또는 CONFIG)에 바로 들어가서 참가자·호스트·운영자 화면에 반영된다.
+//
+// 입력 칸의 data-bind="people.w1.name" 은 'DATA.people.w1.name 에 저장하라'는 뜻이다.
+// config로 시작하면 CONFIG에 저장한다. data-type은 저장할 때 바꿀 모양이다.
+//   num: 숫자 / min: 분을 초로 / tags: 쉼표로 나눈 목록 / lines: 줄마다 하나씩 / bool: 체크 / 없으면 글자 그대로
+
+const EDIT_TABS = [
+  { key: 'event', label: '회차' },
+  { key: 'survey', label: '설문' },
+  { key: 'people', label: '참가자' },
+  { key: 'likes', label: '호감·선택' },
+  { key: 'keywords', label: '키워드·메모' },
+  { key: 'save', label: '저장·불러오기' }
+];
+
+// ---------------------------------------------------------------
+// 1. 화면
+// ---------------------------------------------------------------
+function screenData() {
+  const tabs = `
+    <div class="edit-tabs">
+      ${EDIT_TABS.map(t => `<button class="tab ${state.edit.tab === t.key ? 'on' : ''}" data-action="editTab" data-tab="${t.key}">${t.label}</button>`).join('')}
+    </div>`;
+  const body = {
+    event: editEvent, survey: editSurvey, people: editPeople, likes: editLikes, keywords: editKeywords, save: editSave
+  }[state.edit.tab]();
+  return `
+    <p class="eyebrow">데이터 입력</p>
+    <h1>회차 데이터</h1>
+    <p class="muted">처음에는 더미 데이터가 들어 있어요. 칸을 고치면 바로 저장되고 모든 화면에 반영돼요.</p>
+    ${tabs}
+    ${body}`;
+}
+
+// 테이블 고르기 버튼 줄
+function tablePicker() {
+  return `
+    <div class="segs three">
+      ${DATA.tables.map((t, i) => `<button class="seg ${state.edit.table === i ? 'on' : ''}" data-action="editTable" data-index="${i}">${escapeHtml(t.name)}</button>`).join('')}
+    </div>`;
+}
+function editTableObj() { return DATA.tables[state.edit.table]; }
+
+// 입력 칸 하나
+function field(label, bind, value, type, extra) {
+  return `
+    <label class="form-row">
+      <span class="tiny">${label}</span>
+      <input class="field" data-bind="${bind}" ${type ? `data-type="${type}"` : ''}
+             ${type === 'num' || type === 'min' ? 'type="number" min="0" step="any"' : ''}
+             value="${escapeHtml(value)}" ${extra || ''}>
+    </label>`;
+}
+// 고르기 칸 하나
+function selectField(label, bind, value, options, rerender) {
+  return `
+    <label class="form-row">
+      <span class="tiny">${label}</span>
+      <select class="field" data-bind="${bind}" data-type="num" ${rerender ? 'data-rerender="1"' : ''}>
+        ${options.map(([v, text]) => `<option value="${v}" ${Number(value) === v ? 'selected' : ''}>${text}</option>`).join('')}
+      </select>
+    </label>`;
+}
+
+// ---------- 회차 ----------
+function editEvent() {
+  return `
+    <div class="card">
+      <strong>회차 정보</strong>
+      ${field('회차 이름', 'config.eventTitle', CONFIG.eventTitle)}
+      <div class="grid2">
+        ${field('결제 인원', 'event.paid', DATA.event.paid, 'num')}
+        ${field('노쇼 인원', 'event.noShow', DATA.event.noShow, 'num')}
+      </div>
+      ${DATA.tables.map((t, i) => field(`테이블 ${i + 1} 이름`, `tables.${i}.name`, t.name)).join('')}
+    </div>
+    <div class="card">
+      <strong>진행 규칙</strong>
+      <div class="grid2">
+        ${field('1:1 대화 (분, 메모 30초 제외)', 'config.talkSeconds', CONFIG.talkSeconds / 60, 'min')}
+        ${field('정 단계 한 라운드 (분)', 'config.jeongSeconds', CONFIG.jeongSeconds / 60, 'min')}
+        ${selectField('정 단계 라운드 수', 'config.jeongRounds', CONFIG.jeongRounds, [[1, '1라운드'], [2, '2라운드']], true)}
+        ${selectField('최종 선택 최대', 'config.maxPicks', CONFIG.maxPicks, [[1, '1명'], [2, '2명'], [3, '3명']], true)}
+        ${field('키워드 공개 최소 응답', 'config.minResponders', CONFIG.minResponders, 'num')}
+        ${field('한 사람당 키워드 최대', 'config.maxKeywords', CONFIG.maxKeywords, 'num')}
+      </div>
+    </div>
+    <div class="card">
+      <strong>짝 배정 가중치</strong>
+      <p class="tiny">점수 = (서로 준 호감의 합) × 호감 가중치 + 공통점 개수 × 공통점 가중치</p>
+      <div class="grid2">
+        ${field('호감 가중치', 'config.weightLike', CONFIG.weightLike, 'num')}
+        ${field('공통점 가중치', 'config.weightCommon', CONFIG.weightCommon, 'num')}
+      </div>
+    </div>`;
+}
+
+// ---------- 설문 ----------
+function editSurvey() {
+  const sv = DATA.survey;
+  const blocks = sv.questions.map((q, qi) => {
+    const base = `survey.questions.${qi}`;
+    const opts = q.options.map((o, oi) => `
+      <div class="option-box">
+        <div class="row between gap">
+          <input class="field" data-bind="${base}.options.${oi}.label" data-type="optlabel"
+                 data-old="${escapeHtml(o.label)}" value="${escapeHtml(o.label)}" placeholder="보기 이름">
+          <button class="btn small danger" data-action="removeOption" data-q="${qi}" data-o="${oi}">삭제</button>
+        </div>
+        <label class="check-row"><input type="checkbox" data-bind="${base}.options.${oi}.skip" data-type="bool" ${o.skip ? 'checked' : ''}>
+          공통점으로 쓰지 않음 (예: 상관없음)</label>
+        <label class="form-row">
+          <span class="tiny">같은 답을 고른 사람에게 보여 줄 추천 질문 (한 줄에 하나)</span>
+          <textarea class="field lines" data-bind="${base}.options.${oi}.talk" data-type="lines">${escapeHtml((o.talk || []).join('\n'))}</textarea>
+        </label>
+      </div>`).join('');
+    return `
+      <div class="card">
+        <div class="row between">
+          <strong>문항 ${qi + 1}</strong>
+          <button class="btn small danger tight" data-action="removeQuestion" data-q="${qi}">문항 삭제</button>
+        </div>
+        ${field('질문', `${base}.title`, q.title)}
+        <div class="grid2">
+          <label class="form-row">
+            <span class="tiny">답하는 방식</span>
+            <select class="field" data-bind="${base}.type" data-rerender="1">
+              <option value="multi" ${q.type === 'multi' ? 'selected' : ''}>여러 개 고르기</option>
+              <option value="single" ${q.type === 'single' ? 'selected' : ''}>하나 고르기</option>
+            </select>
+          </label>
+          ${q.type === 'multi' ? `
+            <div class="grid2">
+              ${field('최소', `${base}.min`, q.min, 'num')}
+              ${field('최대', `${base}.max`, q.max, 'num')}
+            </div>` : '<span></span>'}
+        </div>
+        <strong class="sub">보기 ${q.options.length}개</strong>
+        ${opts}
+        <button class="btn small" data-action="addOption" data-q="${qi}">보기 추가</button>
+      </div>`;
+  }).join('');
+
+  return `
+    <p class="note">참가자가 체크인 뒤에 답하는 설문이에요. 같은 보기를 고른 두 사람에게 그 보기의 추천 질문이 공통점 카드로 나가고,
+    그룹 게임 ‘누구일까 맞히기’ 문제도 이 답으로 만들어져요. 보기 이름을 바꾸면 이미 고른 사람의 답도 같이 바뀌어요.</p>
+    ${blocks}
+    <button class="btn" data-action="addQuestion">문항 추가</button>
+    <div class="card">
+      <strong>공통 설정</strong>
+      ${field('공통점 카드의 추천 질문 수', 'survey.questionCount', sv.questionCount, 'num')}
+      <label class="form-row">
+        <span class="tiny">공통점이 적을 때 채우는 일반 질문 (한 줄에 하나)</span>
+        <textarea class="field lines" data-bind="survey.general" data-type="lines">${escapeHtml((sv.general || []).join('\n'))}</textarea>
+      </label>
+    </div>`;
+}
+
+// ---------- 참가자 ----------
+function editPeople() {
+  const t = editTableObj();
+  const cards = [...t.women, ...t.men].map(id => {
+    const p = person(id);
+    const isW = t.women.includes(id);
+    const n = (isW ? t.women : t.men).indexOf(id) + 1;
+    return `
+      <div class="card">
+        <div class="row between">
+          <strong>${isW ? '여성' : '남성'} ${n}</strong>
+          <span class="badge">${id}</span>
+        </div>
+        <div class="grid2">
+          ${field('이름', `people.${id}.name`, p.name || '')}
+          ${field('참여 횟수', `people.${id}.visits`, p.visits || 1, 'num')}
+        </div>
+        ${field('사전 설문 답 (쉼표로 구분)', `people.${id}.tags`, (p.tags || []).join(', '), 'tags')}
+        ${field('오늘의 사주 한 줄', `people.${id}.saju`, p.saju || '')}
+      </div>`;
+  }).join('');
+  return `
+    ${tablePicker()}
+    <p class="note">사전 설문 답이 같은 사람끼리 공통점 카드가 만들어져요. 답은 설문 탭의 보기 이름과 똑같이 적어야 해요.
+    3회 누적 리포트는 참여 횟수가 3 이상이고 지난 기록이 있는 사람(더미 데이터에서는 민지)에게만 열려요.</p>
+    ${cards}`;
+}
+
+// ---------- 호감·선택 ----------
+function likeGrid(rows, cols, title) {
+  const head = cols.map(c => `<th>${nameOf(c)}</th>`).join('');
+  const body = rows.map(r => `
+    <tr>
+      <th>${nameOf(r)}</th>
+      ${cols.map(c => {
+        const v = (DATA.likes[r] || {})[c] || 2;
+        return `<td><select class="cell" data-bind="likes.${r}.${c}" data-type="num" data-rerender="1">
+          ${[1, 2, 3].map(x => `<option value="${x}" ${v === x ? 'selected' : ''}>${x}</option>`).join('')}
+        </select></td>`;
+      }).join('')}
+    </tr>`).join('');
+  return `
+    <div class="card">
+      <strong>${title}</strong>
+      <table class="table grid"><tr><th></th>${head}</tr>${body}</table>
+    </div>`;
+}
+
+function editLikes() {
+  const t = editTableObj();
+  const view = tableView(t);
+  const pairsText = assignPairs(view, CONFIG.jeongRounds).map((perm, r) =>
+    `<p class="tiny"><b>정 ${r + 1}라운드</b> ${perm.map((m, w) => `${nameOf(t.women[w])}·${nameOf(t.men[m])}`).join(', ')}</p>`).join('');
+  const matches = mutualMatches(view).map(([w, m]) => `${nameOf(t.women[w])}·${nameOf(t.men[m])}`);
+
+  const pickRows = [...t.women, ...t.men].map(id => {
+    const opp = t.women.includes(id) ? t.men : t.women;
+    const mine = DATA.picks[id] || [];
+    return `
+      <div class="pick-row">
+        <strong>${nameOf(id)}</strong>
+        <div class="chips">
+          ${opp.map(o => `<button class="chip pick ${mine.includes(o) ? 'on' : ''}" data-action="editPick" data-from="${id}" data-to="${o}">${nameOf(o)}</button>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    ${tablePicker()}
+    <p class="note">1차 호감: 1 잘 모르겠다 · 2 괜찮았다 · 3 더 알고 싶다. 줄이 주는 사람, 칸이 받는 사람이에요.</p>
+    ${likeGrid(t.women, t.men, '여성 → 남성 1차 호감')}
+    ${likeGrid(t.men, t.women, '남성 → 여성 1차 호감')}
+    <div class="card">
+      <strong>이 호감과 설문으로 정해지는 짝</strong>
+      ${pairsText}
+    </div>
+    <div class="card">
+      <strong>정 단계 후 호감 (짝끼리만)</strong>
+      <p class="tiny">왼쪽이 대화 직후 1차 호감, 고르는 칸이 활동 뒤 호감이에요. 운영자 화면의 ‘호감이 오른 비율’에 쓰여요.</p>
+      ${assignPairs(view, CONFIG.jeongRounds).map((perm, r) => perm.map((m, w) => [[t.women[w], t.men[m]], [t.men[m], t.women[w]]]).flat().map(([a, b]) => {
+        const before = (DATA.likes[a] || {})[b] || 2;
+        const after = (DATA.likes2[a] || {})[b] || before;
+        return `<div class="row between"><span class="tiny">${r + 1}R ${nameOf(a)} → ${nameOf(b)} · 1차 ${before}</span>
+          <select class="cell" data-bind="likes2.${a}.${b}" data-type="num" data-rerender="1">
+          ${[1, 2, 3].map(x => `<option value="${x}" ${after === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`;
+      }).join('')).join('')}
+    </div>
+    <div class="card">
+      <strong>최종 선택 (최대 ${CONFIG.maxPicks}명)</strong>
+      ${pickRows}
+      <p class="tiny"><b>서로 고른 쌍</b> ${matches.join(', ') || '없음'}</p>
+    </div>`;
+}
+
+// ---------- 키워드·메모 ----------
+function talkOrderOf(id) {
+  const t = tableOf(id);
+  if (t.women.includes(id)) {
+    const i = t.women.indexOf(id);
+    return [0, 1, 2, 3].map(r => t.men[(i + r) % 4]);
+  }
+  const j = t.men.indexOf(id);
+  return [0, 1, 2, 3].map(r => t.women[(j - r + 4) % 4]);
+}
+
+function editKeywords() {
+  const t = editTableObj();
+  const all = [...t.women, ...t.men];
+  if (!all.includes(state.edit.person)) state.edit.person = all[0];
+  const target = state.edit.person;
+
+  const who = `
+    <div class="chips">
+      ${all.map(id => `<button class="chip pick ${id === target ? 'on' : ''}" data-action="editPerson" data-id="${id}">${nameOf(id)}</button>`).join('')}
+    </div>`;
+
+  const givers = all.filter(id => id !== target);
+  const responders = givers.filter(g => (((DATA.given[g] || {})[target]) || []).length).length;
+  const givenRows = givers.map(g => {
+    const keys = ((DATA.given[g] || {})[target]) || [];
+    return `
+      <div class="pick-row">
+        <strong>${nameOf(g)}</strong>
+        <div class="chips">
+          ${KEYWORDS.map(k => `<button class="chip pick small ${keys.includes(k.id) ? 'on' : ''}" data-action="editGiven" data-from="${g}" data-to="${target}" data-key="${k.id}">${k.other}</button>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  const retros = DATA.retros[target] || [[], [], [], []];
+  const retroRows = talkOrderOf(target).map((o, r) => `
+    <div class="pick-row">
+      <strong>${r + 1}번째 · ${nameOf(o)}</strong>
+      <div class="chips">
+        ${KEYWORDS.map(k => `<button class="chip pick small ${(retros[r] || []).includes(k.id) ? 'on' : ''}" data-action="editRetro" data-id="${target}" data-r="${r}" data-key="${k.id}">${k.self}</button>`).join('')}
+      </div>
+    </div>`).join('');
+
+  return `
+    ${tablePicker()}
+    <div class="card">
+      <strong>누구의 리포트를 고칠까요?</strong>
+      ${who}
+    </div>
+    <div class="card">
+      <div class="row between">
+        <strong>${nameOf(target)} 님이 받은 키워드</strong>
+        <span class="badge ${responders >= CONFIG.minResponders ? 'on' : 'warn'}">응답 ${responders}명</span>
+      </div>
+      <p class="tiny">${CONFIG.minResponders}명 이상이 남겨야 리포트에 보여요. 한 사람당 최대 ${CONFIG.maxKeywords}개.</p>
+      ${givenRows}
+    </div>
+    <div class="card">
+      <strong>${nameOf(target)} 님의 대화 메모 (내가 느낀 나)</strong>
+      ${retroRows}
+    </div>`;
+}
+
+// ---------- 저장·불러오기 ----------
+function exportText() {
+  return JSON.stringify({ app: 'yeonjeongsa', version: 1, config: CONFIG, data: DATA }, null, 2);
+}
+
+function editSave() {
+  return `
+    <div class="card">
+      <strong>지금 데이터 저장하기</strong>
+      <p class="tiny">새로고침하면 더미 데이터로 돌아가요. 고친 데이터를 남기려면 파일로 저장하거나 아래 글을 복사해 두세요.</p>
+      <button class="btn primary" data-action="downloadData">파일로 저장 (.json)</button>
+    </div>
+    <div class="card">
+      <strong>불러오기</strong>
+      <label class="btn file-btn">저장한 파일 고르기<input type="file" id="data-file" accept=".json,application/json"></label>
+      <p class="tiny">또는 저장해 둔 글을 아래 칸에 붙여 넣고 불러오기를 누르세요.</p>
+      <textarea id="data-json" class="field json">${escapeHtml(exportText())}</textarea>
+      <button class="btn" data-action="importText">칸의 내용 불러오기</button>
+    </div>
+    <div class="card">
+      <strong>처음으로</strong>
+      <button class="btn danger" data-action="resetDummy">더미 데이터로 되돌리기</button>
+    </div>`;
+}
+
+// ---------------------------------------------------------------
+// 2. 저장하기: 입력 칸이 바뀌면 data-bind 위치에 값을 넣는다
+// ---------------------------------------------------------------
+function setPath(path, value) {
+  const parts = path.split('.');
+  let obj = parts[0] === 'config' ? CONFIG : DATA;
+  const keys = parts[0] === 'config' ? parts.slice(1) : parts;
+  keys.slice(0, -1).forEach(k => {
+    if (obj[k] === undefined || obj[k] === null) obj[k] = {};
+    obj = obj[k];
+  });
+  obj[keys[keys.length - 1]] = value;
+  if (parts[0] === 'config') refreshHostSteps();
+}
+
+function readInput(el) {
+  const type = el.dataset.type;
+  if (type === 'num') return Math.max(0, Number(el.value) || 0);
+  if (type === 'min') return Math.max(1, Number(el.value) || 1) * 60;
+  if (type === 'tags') return el.value.split(',').map(x => x.trim()).filter(Boolean);
+  if (type === 'lines') return el.value.split('\n').map(x => x.trim()).filter(Boolean);
+  if (type === 'bool') return el.checked;
+  return el.value;
+}
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'data-file') { loadFile(el); return; }
+  if (!el.dataset || !el.dataset.bind) return;
+  if (el.dataset.type === 'optlabel') { renameOption(el); return; }
+  setPath(el.dataset.bind, readInput(el));
+  if (el.dataset.rerender) render();
+});
+
+// 보기 이름을 바꾸면 이미 그 보기를 고른 사람들의 답도 같이 바꾼다
+function renameOption(el) {
+  const oldLabel = el.dataset.old;
+  const newLabel = el.value.trim();
+  if (!newLabel) { toast('보기 이름을 비울 수 없어요'); render(); return; }
+  if (newLabel !== oldLabel && findOption(newLabel)) { toast('이미 있는 보기 이름이에요'); render(); return; }
+  setPath(el.dataset.bind, newLabel);
+  Object.values(DATA.people).forEach(p => {
+    p.tags = (p.tags || []).map(t => (t === oldLabel ? newLabel : t));
+  });
+  render();
+}
+
+function loadFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => importJson(reader.result);
+  reader.readAsText(file);
+}
+
+function importJson(text) {
+  let obj;
+  try { obj = JSON.parse(text); } catch (e) { toast('읽을 수 없는 형식이에요'); return; }
+  const d = obj && obj.data;
+  if (!d || !d.people || !Array.isArray(d.tables)) { toast('연정사 데이터가 아니에요'); return; }
+  ['likes', 'likes2', 'picks', 'retros', 'given'].forEach(k => { if (!d[k]) d[k] = {}; });
+  if (!d.event) d.event = { paid: 0, noShow: 0 };
+  if (!d.survey || !Array.isArray(d.survey.questions)) d.survey = JSON.parse(JSON.stringify(DEFAULT_SURVEY));
+  Object.keys(d.people).forEach(id => {
+    if (!d.likes[id]) d.likes[id] = {};
+    if (!d.likes2[id]) d.likes2[id] = {};
+    if (!d.picks[id]) d.picks[id] = [];
+    if (!d.given[id]) d.given[id] = {};
+    if (!d.retros[id]) d.retros[id] = [[], [], [], []];
+  });
+  Object.assign(CONFIG, obj.config || {});
+  DATA = d;
+  afterDataReplaced();
+  toast('불러왔어요');
+}
+
+function afterDataReplaced() {
+  if (!DATA.people[CONFIG.myId]) CONFIG.myId = Object.keys(DATA.people)[0];
+  refreshHostSteps();
+  startAs(CONFIG.myId);
+  state.screen = 'data';
+  render();
+}
+
+// ---------------------------------------------------------------
+// 3. 버튼 동작 (app.js의 ACTIONS에 합쳐진다)
+// ---------------------------------------------------------------
+function toggleIn(list, item, max, message) {
+  if (list.includes(item)) return list.filter(x => x !== item);
+  if (list.length >= max) { toast(message); return list; }
+  return [...list, item];
+}
+
+const EDIT_ACTIONS = {
+  addOption(data) {
+    DATA.survey.questions[Number(data.q)].options.push({ label: '새 보기 ' + (Date.now() % 1000), talk: [] });
+    render();
+  },
+  removeOption(data) {
+    const q = DATA.survey.questions[Number(data.q)];
+    if (q.options.length <= 2) { toast('보기는 2개 이상 있어야 해요'); return; }
+    const [removed] = q.options.splice(Number(data.o), 1);
+    Object.values(DATA.people).forEach(p => { p.tags = (p.tags || []).filter(t => t !== removed.label); });
+    render();
+  },
+  addQuestion() {
+    DATA.survey.questions.push({ id: 'q' + Date.now(), title: '새 질문', type: 'single', min: 1, max: 1,
+      options: [{ label: '보기 1', talk: [] }, { label: '보기 2', talk: [] }] });
+    render();
+  },
+  removeQuestion(data) {
+    if (DATA.survey.questions.length <= 1) { toast('문항은 1개 이상 있어야 해요'); return; }
+    const [removed] = DATA.survey.questions.splice(Number(data.q), 1);
+    const labels = removed.options.map(o => o.label);
+    Object.values(DATA.people).forEach(p => { p.tags = (p.tags || []).filter(t => !labels.includes(t)); });
+    render();
+  },
+  editTab(data) { state.edit.tab = data.tab; render(); window.scrollTo(0, 0); },
+  editTable(data) { state.edit.table = Number(data.index); state.edit.person = null; render(); },
+  editPerson(data) { state.edit.person = data.id; render(); },
+  editPick(data) {
+    DATA.picks[data.from] = toggleIn(DATA.picks[data.from] || [], data.to, CONFIG.maxPicks, `최대 ${CONFIG.maxPicks}명까지 고를 수 있어요`);
+    render();
+  },
+  editGiven(data) {
+    if (!DATA.given[data.from]) DATA.given[data.from] = {};
+    DATA.given[data.from][data.to] = toggleIn(DATA.given[data.from][data.to] || [], data.key, CONFIG.maxKeywords, `최대 ${CONFIG.maxKeywords}개까지 고를 수 있어요`);
+    render();
+  },
+  editRetro(data) {
+    const list = DATA.retros[data.id] || (DATA.retros[data.id] = [[], [], [], []]);
+    const r = Number(data.r);
+    list[r] = toggleIn(list[r] || [], data.key, CONFIG.maxKeywords, `최대 ${CONFIG.maxKeywords}개까지 고를 수 있어요`);
+    render();
+  },
+  downloadData() {
+    try {
+      const blob = new Blob([exportText()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'yeonjeongsa-data.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {
+      toast('이 화면에서는 파일 저장이 안 돼요. 아래 글을 복사해 두세요');
+    }
+  },
+  importText() { importJson(document.getElementById('data-json').value); },
+  resetDummy() {
+    Object.keys(CONFIG).forEach(k => { delete CONFIG[k]; });
+    Object.assign(CONFIG, JSON.parse(JSON.stringify(DEFAULT_CONFIG)));
+    DATA = buildDummyData();
+    afterDataReplaced();
+    toast('더미 데이터로 되돌렸어요');
+  }
+};
+
+</script>
+  <script>
+// app.js
+// 앱을 실제로 움직이는 파일이다.
+//  1) state  : 지금 어떤 화면인지, 참가자가 이번에 무엇을 눌렀는지 기억한다 (저장되는 데이터는 DATA)
+//  2) ACTIONS: 버튼을 눌렀을 때 할 일 (data-action 이름과 같다)
+//  3) render : state에 맞는 화면을 다시 그린다
+//  4) 타이머 : 1초마다 남은 시간을 줄인다
+// 서버가 없어서 새로고침하면 state가 처음 값으로 돌아간다.
+
+// ---------------------------------------------------------------
+// 1. 상태
+// ---------------------------------------------------------------
+function freshState() {
+  return {
+    screen: 'home',
+    guess: {},                             // 그룹 게임에서 문제별로 누른 이름
+    guessShown: false,                     // 그룹 게임 정답 공개 여부
+    me: CONFIG.myId,                       // 지금 참여 중인 참가자 id
+    talkIndex: 0,                          // 지금 몇 번째 1:1 대화인지 (0~3)
+    likes: {},                             // 이번 참여에서 누른 1차 호감 { 상대 id: 1~3 }
+    retros: [null, null, null, null],      // 이번 참여에서 고른 회고 키워드 (대화 순서)
+    likes2: {},                            // 정 단계 짝에게 준 활동 뒤 호감 { 상대id: 1~3 }
+    jeongRound: 0,                         // 0: 배정 중, 1: 1라운드, 2: 2라운드
+    picks: [],                             // 최종 선택 [상대 id]
+    given: {},                             // 내가 남긴 키워드 { 사람 id: [키워드 id] }
+    openPerson: null,                      // 키워드 고르는 중인 사람
+    submitted: false,                      // 최종 선택을 제출했는지
+    sampleMatched: false,                  // (데모) 매칭된 경우 화면 보기
+    reportTab: 'now',
+    playlist: [],                          // 정 단계에서 담은 노래 { round, partner, topic, title, who, reason }
+    topic: pickTopic(),                    // 지금 보이는 주제 카드
+    songWho: 'me',                         // 이번 곡을 고른 사람 (me 또는 partner)
+    remaining: 0,                          // 지금 화면 타이머의 남은 초
+    host: { step: 0, remaining: HOST_STEPS[0].seconds, running: false, fast: false, matched: false },
+    edit: { tab: 'event', table: 0, person: null },   // 데이터 입력 화면에서 보고 있는 곳
+    survey: { answers: {}, custom: {} },
+    menuOpen: false
+  };
+}
+let state = freshState();
+startAs(CONFIG.myId);   // 장면 메뉴로 바로 들어가도 민지의 설문 답이 채워져 있게 한다
+
+// 참가자로 입장할 때 이번 참여의 입력을 비운다. 저장된 데이터(DATA)는 그대로 둔다.
+function startAs(id) {
+  const keep = { host: state.host, edit: state.edit };
+  state = { ...freshState(), ...keep, me: id };
+  // 사전 설문은 저장된 답으로 미리 채워 둔다
+  const tags = (DATA.people[id] && DATA.people[id].tags) || [];
+  const answers = {};
+  const custom = {};
+  DATA.survey.questions.forEach(q => {
+    answers[q.id] = q.options.map(o => o.label).filter(l => tags.includes(l)).slice(0, q.max);
+    custom[q.id] = [];
+  });
+  // 어느 보기에도 없는 답은 '직접 쓰기'가 되는 첫 문항에 넣는다
+  const free = DATA.survey.questions.find(q => q.allowCustom && q.type === 'multi');
+  if (free) custom[free.id] = tags.filter(t => !findOption(t));
+  state.survey = { answers, custom };
+}
+
+// 이번 참여에서 아직 입력하지 않은 부분은 DATA에 있던 값을 쓴다
+function myRetros() {
+  const saved = DATA.retros[state.me] || [];
+  return state.retros.map((v, i) => (v === null ? (saved[i] || []) : v));
+}
+function myPicks() { return state.submitted ? state.picks : (DATA.picks[state.me] || []); }
+
+// 정 단계에서 나의 라운드별 짝 [상대 id]
+function myPartners() {
+  const t = myTable();
+  const rounds = assignPairs(tableView(t), CONFIG.jeongRounds);
+  if (iAmWoman()) {
+    const i = t.women.indexOf(state.me);
+    return rounds.map(perm => t.men[perm[i]]);
+  }
+  const j = t.men.indexOf(state.me);
+  return rounds.map(perm => t.women[perm.indexOf(j)]);
+}
+
+// ---------------------------------------------------------------
+// 2. 화면 이동과 그리기
+// ---------------------------------------------------------------
+const SCREENS = {
+  home: screenHome, saju: screenSaju, group: screenGroup, card: screenCard, talk: screenTalk, retro: screenRetro,
+  jeong: screenJeong, pick: screenPick, result: screenResult,
+  report: screenReport, host: screenHost, admin: screenAdmin,
+  who: screenWho, data: screenData, ops: screenOps, survey: screenSurvey
+};
+
+// 화면마다 위쪽에 보여 줄 단계 (연·정·사 중 어디인지)
+const STAGE_OF = { survey: '연', saju: '연', group: '연', card: '연', talk: '연', retro: '연', jeong: '정', pick: '사', result: '사', report: '사' };
+
+function go(screen) {
+  state.screen = screen;
+  state.menuOpen = false;
+  // 화면에 들어갈 때 타이머를 맞춘다
+  if (screen === 'talk') state.remaining = CONFIG.talkSeconds;
+  if (screen === 'retro') state.remaining = CONFIG.retroSeconds;
+  if (screen === 'jeong') state.remaining = CONFIG.jeongSeconds;
+  try { history.replaceState(null, '', '#' + screen); } catch (e) { /* 주소를 못 바꿔도 동작한다 */ }
+  render();
+  window.scrollTo(0, 0);
+
+  // 정 단계에 처음 들어오면 1.5초 동안 '배정 중'을 보여 준 뒤 짝을 공개한다
+  if (screen === 'jeong' && state.jeongRound === 0) {
+    setTimeout(() => {
+      if (state.screen === 'jeong' && state.jeongRound === 0) {
+        state.jeongRound = 1;
+        state.remaining = CONFIG.jeongSeconds;
+        render();
+      }
+    }, 1500);
+  }
+}
+
+function render() {
+  document.getElementById('app').innerHTML = SCREENS[state.screen]();
+  renderTopbar();
+  renderMenu();
+}
+
+function renderTopbar() {
+  const stage = STAGE_OF[state.screen];
+  const chips = ['연', '정', '사'].map(s =>
+    `<span class="stage ${s === stage ? 'on' : ''}">${s}</span>`).join('');
+  document.getElementById('topbar').innerHTML = `
+    <button class="logo" data-action="go" data-screen="home">연정사</button>
+    <div class="stages">${stage ? chips : ''}</div>
+    <button class="menu-button" data-action="toggleMenu">장면</button>`;
+}
+
+// ---------------------------------------------------------------
+// 3. 데모 메뉴: 발표 중 원하는 장면으로 바로 이동한다
+// ---------------------------------------------------------------
+const SCENES = [
+  { label: '0. 사전 설문', run: () => go('survey') },
+  { label: '1-1. 오늘의 사주', run: () => go('saju') },
+  { label: '1-2. 첫 20분 · 누구일까 맞히기', run: () => go('group') },
+  { label: '1-3. 공통점 카드', run: () => go('card') },
+  { label: '2. 1:1 대화와 메모', run: () => { state.talkIndex = 0; go('talk'); } },
+  { label: '3. 정 단계 짝 배정', run: () => { fillTalks(); state.jeongRound = 0; go('jeong'); } },
+  { label: '4. 최종 선택', run: () => { fillTalks(); go('pick'); } },
+  { label: '5. 결과 공개', run: () => { fillTalks(); fillPicks(); go('result'); } },
+  { label: '6. 익명 리포트', run: () => { fillTalks(); fillPicks(); go('report'); } },
+  { label: '7. 호스트 화면', run: () => go('host') },
+  { label: '8. 운영자 화면', run: () => go('admin') },
+  { label: '9. 데이터 입력', run: () => go('data') },
+  { label: '참가자 바꾸기', run: () => go('who') },
+  { label: '운영자 메뉴', run: () => go('ops') }
+];
+
+function renderMenu() {
+  const menu = document.getElementById('demo-menu');
+  menu.hidden = !state.menuOpen;
+  menu.innerHTML = `
+    <p class="tiny">장면으로 바로 가기</p>
+    ${SCENES.map((s, i) => `<button class="menu-item" data-action="scene" data-index="${i}">${s.label}</button>`).join('')}
+    <button class="menu-item reset" data-action="reset">처음부터 다시 (입력 초기화)</button>`;
+}
+
+// 건너뛴 입력은 DATA에 이미 있는 값으로 채운다 (데이터 입력 화면의 값 또는 더미 데이터)
+function fillTalks() {
+  const saved = DATA.likes[state.me] || {};
+  talkOrder().forEach(o => { if (state.likes[o] === undefined) state.likes[o] = saved[o] || 2; });
+  state.retros = myRetros();
+  commitTalks();
+  state.talkIndex = 3;
+}
+function fillPicks() {
+  if (!state.submitted) {
+    state.picks = (DATA.picks[state.me] || []).slice();
+    state.submitted = true;
+  }
+}
+
+// 이번 참여에서 누른 호감과 회고를 DATA에 저장한다
+function commitTalks() {
+  DATA.likes[state.me] = { ...(DATA.likes[state.me] || {}), ...state.likes };
+  const saved = DATA.retros[state.me] || [[], [], [], []];
+  DATA.retros[state.me] = state.retros.map((v, i) => (v === null ? (saved[i] || []) : v.slice()));
+}
+
+// ---------------------------------------------------------------
+// 4. 버튼 동작. HTML의 data-action="이름"이 여기 함수 이름과 같다
+// ---------------------------------------------------------------
+const ACTIONS = {
+  go(data) { go(data.screen); },
+
+  toggleMenu() { state.menuOpen = !state.menuOpen; renderMenu(); },
+  scene(data) { SCENES[Number(data.index)].run(); },
+  reset() { startAs(state.me); go('home'); },
+  enterAs(data) { startAs(data.id); go('survey'); },
+
+  // 사전 설문
+  toggleSurvey(data) {
+    const q = DATA.survey.questions.find(x => x.id === data.q);
+    const list = state.survey.answers[q.id] || [];
+    if (q.type === 'single') {
+      state.survey.answers[q.id] = list.includes(data.label) ? [] : [data.label];
+    } else {
+      const room = q.max - (state.survey.custom[q.id] || []).length;   // 직접 쓴 답도 개수에 넣는다
+      state.survey.answers[q.id] = toggleIn(list, data.label, room, `최대 ${q.max}개까지 고를 수 있어요`);
+    }
+    render();
+  },
+  addCustom(data) {
+    const q = DATA.survey.questions.find(x => x.id === data.q);
+    const input = document.getElementById('custom-' + q.id);
+    const word = input.value.trim().replace(/,/g, ' ');
+    if (!word) { toast('즐겨 하는 것을 적어 주세요'); return; }
+    // 보기에 이미 있는 말이면 그 보기를 고른 것으로 한다
+    if (q.options.some(o => o.label === word)) { ACTIONS.toggleSurvey({ q: q.id, label: word }); return; }
+    const list = state.survey.custom[q.id] || [];
+    if (list.includes(word)) { toast('이미 넣었어요'); return; }
+    if (list.length + (state.survey.answers[q.id] || []).length >= q.max) { toast(`최대 ${q.max}개까지 고를 수 있어요`); return; }
+    state.survey.custom[q.id] = [...list, word];
+    render();
+  },
+  removeCustom(data) {
+    state.survey.custom[data.q] = (state.survey.custom[data.q] || []).filter(c => c !== data.label);
+    render();
+  },
+  saveSurvey() {
+    const answers = state.survey.answers;
+    for (const q of DATA.survey.questions) {
+      const n = (answers[q.id] || []).length + (state.survey.custom[q.id] || []).length;
+      if (n < (q.type === 'single' ? 1 : q.min)) { toast(`‘${q.title}’을 ${q.type === 'single' ? '골라' : q.min + '개 이상 골라'} 주세요`); return; }
+    }
+    // 공통점으로 쓰지 않는 보기(skip)는 빼고 저장한다
+    // 생년월일은 오늘의 사주 한 줄을 만드는 데만 쓰고 저장하지 않는다
+    const birth = document.getElementById('birth');
+    if (birth && birth.value) DATA.people[state.me].saju = sajuToday(birth.value);
+    DATA.people[state.me].tags = DATA.survey.questions.flatMap(q => [
+      ...(answers[q.id] || []).filter(l => { const o = findOption(l); return !(o && o.skip); }),
+      ...(state.survey.custom[q.id] || [])
+    ]);
+    go(DATA.people[state.me].saju ? 'saju' : 'group');
+  },
+
+  // 첫 20분 그룹 게임: 이름을 눌러 추측하고, 정답을 보여 준다
+  toggleGuess(data) {
+    const list = state.guess[data.n] || [];
+    state.guess[data.n] = list.includes(data.id) ? list.filter(x => x !== data.id) : [...list, data.id];
+    render();
+  },
+  showGuess() { state.guessShown = !state.guessShown; render(); },
+
+  startTalk() { state.talkIndex = 0; go('talk'); },
+
+  // 1:1 대화 → 회고
+  endTalk() { go('retro'); },
+  setLike(data) { state.likes[talkOrder()[state.talkIndex]] = Number(data.value); commitTalks(); render(); },
+  toggleRetro(data) {
+    const i = state.talkIndex;
+    const list = state.retros[i] || [];
+    if (list.includes(data.key)) {
+      state.retros[i] = list.filter(k => k !== data.key);
+    } else if (list.length < CONFIG.maxKeywords) {
+      state.retros[i] = [...list, data.key];
+    } else {
+      toast(`최대 ${CONFIG.maxKeywords}개까지 고를 수 있어요`);
+    }
+    render();
+  },
+  nextTalk() {
+    if (state.retros[state.talkIndex] === null) state.retros[state.talkIndex] = [];
+    commitTalks();
+    if (state.talkIndex < 3) {
+      state.talkIndex += 1;
+      go('talk');
+    } else {
+      state.jeongRound = 0;
+      go('jeong');
+    }
+  },
+  skipTalks() { fillTalks(); state.jeongRound = 0; go('jeong'); },
+
+  // 정 단계
+  setLike2(data) {
+    const p = myPartners()[state.jeongRound - 1];
+    state.likes2[p] = Number(data.value);
+    DATA.likes2[state.me] = { ...(DATA.likes2[state.me] || {}), [p]: Number(data.value) };
+    render();
+  },
+  nextJeong() {
+    if (state.jeongRound < myPartners().length) {
+      state.jeongRound += 1;
+      state.remaining = CONFIG.jeongSeconds;
+      render();
+      window.scrollTo(0, 0);
+    } else {
+      go('pick');
+    }
+  },
+
+  // 정 단계 플레이리스트
+  nextTopic() { state.topic = pickTopic(state.topic); render(); },
+  setSongWho(data) { state.songWho = data.who; render(); },
+  addSong() {
+    const title = document.getElementById('song-title').value.trim();
+    const reason = document.getElementById('song-reason').value.trim();
+    if (!title) { toast('노래 제목을 적어 주세요'); return; }
+    const r = state.jeongRound;
+    state.playlist.push({
+      round: r, partner: person(myPartners()[r - 1]).name,
+      topic: state.topic, title, who: state.songWho, reason
+    });
+    state.songWho = state.songWho === 'me' ? 'partner' : 'me';   // 다음 곡은 상대 차례
+    render();
+  },
+  fillSongs() {
+    const r = state.jeongRound;
+    const partner = person(myPartners()[r - 1]).name;
+    SAMPLE_SONGS.forEach(s => state.playlist.push({ ...s, round: r, partner }));
+    render();
+  },
+
+  // 사 단계
+  togglePick(data) {
+    const j = data.id;
+    if (state.picks.includes(j)) {
+      state.picks = state.picks.filter(p => p !== j);
+    } else if (state.picks.length < CONFIG.maxPicks) {
+      state.picks = [...state.picks, j];
+    } else {
+      toast(`최대 ${CONFIG.maxPicks}명까지 고를 수 있어요`);
+    }
+    render();
+  },
+  openPerson(data) {
+    state.openPerson = state.openPerson === data.person ? null : data.person;
+    render();
+  },
+  toggleGiven(data) {
+    const list = state.given[data.person] || [];
+    if (list.includes(data.key)) {
+      state.given[data.person] = list.filter(k => k !== data.key);
+    } else if (list.length < CONFIG.maxKeywords) {
+      state.given[data.person] = [...list, data.key];
+    } else {
+      toast(`한 사람에게 최대 ${CONFIG.maxKeywords}개까지 남길 수 있어요`);
+    }
+    render();
+  },
+  fillGiven() {
+    // 아직 고르지 않은 사람에게 키워드를 하나씩 채운다
+    tableMates().forEach((id, n) => {
+      if (!(state.given[id] || []).length) state.given[id] = [KEYWORDS[(n * 3 + 1) % KEYWORDS.length].id];
+    });
+    state.openPerson = null;
+    render();
+  },
+  submitPicks() {
+    // 제출한 선택과 키워드를 DATA에 저장한다. 다른 참가자의 리포트와 운영자 지표에 바로 반영된다.
+    state.submitted = true;
+    DATA.picks[state.me] = state.picks.slice();
+    DATA.given[state.me] = { ...(DATA.given[state.me] || {}) };
+    Object.entries(state.given).forEach(([to, keys]) => { DATA.given[state.me][to] = keys.slice(); });
+    go('result');
+  },
+
+  // 결과와 리포트
+  toggleSample() { state.sampleMatched = !state.sampleMatched; render(); },
+  setTab(data) { state.reportTab = data.tab; render(); },
+
+  // 호스트 화면
+  hostToggle() { state.host.running = !state.host.running; render(); },
+  hostFast() { state.host.fast = !state.host.fast; render(); },
+  hostNext() { hostAdvance(); render(); },
+  hostMatch() { state.host.matched = true; toast('짝 배정 완료'); render(); },
+  hostJump() {
+    // (데모) '쉬는 시간 · 짝 배정' 단계로 바로 간다
+    const index = HOST_STEPS.findIndex(s => s.key === 'break');
+    state.host.step = index;
+    state.host.remaining = HOST_STEPS[index].seconds;
+    state.host.matched = false;
+    render();
+  }
+};
+
+// 데이터 입력 화면의 버튼 동작을 합친다 (editor.js)
+Object.assign(ACTIONS, EDIT_ACTIONS);
+
+// 화면 어디를 눌러도 여기로 온다. 누른 곳에서 가장 가까운 data-action을 찾아 실행한다.
+document.addEventListener('click', event => {
+  const el = event.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const action = ACTIONS[el.dataset.action];
+  if (action) action(el.dataset);
+});
+
+// 잠깐 떴다 사라지는 안내 문구
+function toast(message) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = message;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1800);
+}
+
+// ---------------------------------------------------------------
+// 5. 타이머: 1초마다 한 번 실행된다
+// ---------------------------------------------------------------
+function hostAdvance() {
+  const h = state.host;
+  if (h.step < HOST_STEPS.length - 1) {
+    h.step += 1;
+    h.remaining = HOST_STEPS[h.step].seconds;
+    // 짝 배정을 안 누르고 정 단계로 넘어가면 자동으로 배정한다
+    if (HOST_STEPS[h.step].key === 'jeong') h.matched = true;
+  } else {
+    h.running = false;
+  }
+}
+
+function tick() {
+  const screen = state.screen;
+
+  // 참가자 화면의 타이머
+  if (['talk', 'retro'].includes(screen) || (screen === 'jeong' && state.jeongRound > 0)) {
+    if (state.remaining > 0) state.remaining -= 1;
+
+    const timer = document.getElementById('timer');
+    if (timer) timer.textContent = formatTime(state.remaining);
+
+    if (screen === 'retro') {
+      const bar = document.getElementById('retro-bar');
+      const text = document.getElementById('retro-text');
+      if (bar) bar.style.width = percent(state.remaining, CONFIG.retroSeconds) + '%';
+      if (text) text.textContent = state.remaining > 0
+        ? `대화 메모 · ${state.remaining}초 남음`
+        : '30초가 지났어요. 마무리하고 넘어가 주세요';
+    }
+    // 대화 시간이 끝나면 자동으로 메모 화면으로 넘어간다
+    if (screen === 'talk' && state.remaining === 0) go('retro');
+  }
+
+  // 호스트 화면의 타이머 (다른 화면을 보고 있어도 계속 흐른다)
+  const h = state.host;
+  if (h.running) {
+    h.remaining -= h.fast ? 60 : 1;
+    if (h.remaining <= 0) {
+      hostAdvance();
+      if (screen === 'host') render();
+    } else if (screen === 'host') {
+      document.querySelectorAll('[data-host-timer]').forEach(el => {
+        el.textContent = formatTime(h.remaining);
+      });
+    }
+  }
+}
+setInterval(tick, 1000);
+
+// ---------------------------------------------------------------
+// 6. 시작
+// ---------------------------------------------------------------
+// 주소 끝에 #host 처럼 화면 이름이 있으면 그 화면에서 시작한다
+let started = false;
+function startFromAddress() {
+  const name = (location.hash || '').replace('#', '');
+  if (started && name === state.screen) return;   // 이미 그 화면이면 아무것도 하지 않는다
+  started = true;
+  if (SCREENS[name] && name !== 'home') {
+    if (['data', 'who', 'ops', 'survey'].includes(name)) { go(name); return; }
+    if (['jeong', 'pick'].includes(name)) fillTalks();
+    if (['result', 'report'].includes(name)) { fillTalks(); fillPicks(); }
+    go(name);
+  } else {
+    go('home');
+  }
+}
+window.addEventListener('hashchange', startFromAddress);
+startFromAddress();
+
+</script>
+</body>
+</html>
