@@ -24,8 +24,8 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </h1>
         <p className="text-lg leading-relaxed">카카오로 로그인하고 참가 준비를 시작해요.</p>
         <ul className="mt-4 flex flex-col gap-2 rounded-2xl bg-white p-4 leading-relaxed shadow-sm">
-          <li>카카오 이메일은 받지 않아요.</li>
-          <li>카카오 닉네임과 프로필 사진은 서비스 화면에 쓰지 않아요.</li>
+          <li>카카오에서는 로그인 확인만 받아요.</li>
+          <li>카카오 이메일, 닉네임, 프로필 사진은 받지 않아요.</li>
           <li>로그인한 뒤 필수 동의와 프로필 입력을 해요.</li>
         </ul>
       </header>

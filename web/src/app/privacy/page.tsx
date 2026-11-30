@@ -32,11 +32,6 @@ export default function PrivacyPage() {
                 <td>탈퇴할 때 또는 마지막 참가 후 1년</td>
               </tr>
               <tr>
-                <td>(선택) 카카오 닉네임·프로필 사진</td>
-                <td>카카오 로그인 처리. 서비스 화면과 기능에는 쓰지 않아요.</td>
-                <td>탈퇴할 때 또는 마지막 참가 후 1년</td>
-              </tr>
-              <tr>
                 <td>서비스 닉네임, 성별, 출생연도, 문토 닉네임</td>
                 <td>행사 운영, 자리 배정, 연령 확인</td>
                 <td>탈퇴할 때 또는 마지막 참가 후 1년</td>
@@ -69,7 +64,10 @@ export default function PrivacyPage() {
             </tbody>
           </table>
         </div>
-        <p>카카오 이메일은 받지 않아요. 마케팅 정보 수신 동의도 받지 않아요.</p>
+        <p>
+          카카오에서는 로그인 확인에 필요한 계정 식별값만 받아요. 카카오 이메일, 닉네임, 프로필 사진은
+          받지 않아요. 마케팅 정보 수신 동의도 받지 않아요.
+        </p>
       </section>
 
       <section id="contact-sharing">
