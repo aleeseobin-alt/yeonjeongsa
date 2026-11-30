@@ -93,7 +93,23 @@
 
 ## 자주 쓰는 명령어
 
-0단계를 마치면 이 섹션을 실제 명령어(개발 서버, 빌드, 린트, 테스트, 마이그레이션 생성·적용, DB 타입 생성)로 채운다.
+모두 `web/` 폴더에서 실행한다. 저장소 루트에서는 `npm --prefix web run <스크립트>`로 실행한다.
+
+| 할 일 | 명령어 |
+|---|---|
+| 개발 서버 (http://localhost:3000) | `npm run dev` |
+| 빌드 (타입 검사 포함) | `npm run build` |
+| 린트 | `npm run lint` |
+| 테스트 | `npm test` (파일을 고칠 때마다 다시 돌리기: `npm run test:watch`) |
+| 마이그레이션 파일 만들기 | `npm run db:new -- <이름>` → `supabase/migrations/<시각>_<이름>.sql` |
+| 마이그레이션 적용 (개발용 원격 DB) | `npm run db:push` (미리 보기: `npm run db:push -- --dry-run`) |
+| DB 타입 다시 만들기 | `npm run db:types` → `src/types/database.ts` |
+
+- Supabase CLI는 3.x다. DB 명령은 기본으로 로컬 Docker를 가리키므로, 원격 개발용 프로젝트에는 `--remote`가 필요하다 (스크립트에 이미 들어 있다).
+- 새 컴퓨터에서는 `npx supabase login`(브라우저 인증) 후 `npx supabase link --project-ref cczjwdrkcnvqjbqrjrdj`를 한 번 실행한다.
+- `db:push`는 적용 전에 확인을 묻는다. Claude가 실행할 때는 `--dry-run`으로 먼저 확인한 뒤 `npm run db:push -- --yes`로 적용한다.
+- 마이그레이션을 적용한 뒤에는 `npm run db:types`로 타입을 다시 만들고 함께 커밋한다.
+- Next.js 16.4는 학습 데이터와 다를 수 있다. 코드를 쓰기 전에 `web/node_modules/next/dist/docs/`의 해당 문서를 읽는다 (`web/AGENTS.md`).
 
 ## 보고서 연계
 
