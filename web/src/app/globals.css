@@ -1,1 +1,30 @@
 @import "tailwindcss";
+
+/* 브랜드 색상과 글꼴 (PRD 13장). 클래스 예: bg-navy, text-brand, bg-surface, text-ink */
+@theme {
+  --color-navy: #16213e; /* 남색: 제목·강조 바탕 */
+  --color-brand: #2f6eb5; /* 파랑: 주요 버튼 */
+  --color-brand-soft: #a9c8ee; /* 연파랑: 보조 강조 */
+  --color-surface: #f5f7fb; /* 배경 */
+  --color-ink: #1f2937; /* 본문 글자 */
+
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 1rem; /* 본문 16px 이상 (PRD 13장) */
+    word-break: keep-all; /* 한국어를 어절 단위로 줄바꿈 */
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+}
