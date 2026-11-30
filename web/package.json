@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --project unit",
+    "test:watch": "vitest --project unit",
+    "test:rls": "vitest run --project rls",
     "db:new": "supabase migration new",
     "db:push": "supabase db push --remote --skip-vault",
     "db:types": "supabase gen types --remote --lang typescript --schema public > src/types/database.ts"
@@ -19,7 +20,8 @@
     "next": "16.4.6",
     "pretendard": "^1.3.9",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
