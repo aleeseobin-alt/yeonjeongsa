@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { formatSeoulDateTime } from "@/lib/time";
@@ -55,7 +56,14 @@ export default function Home() {
         </ol>
       </section>
 
-      <footer className="pt-10">
+      <Link
+        href="/me"
+        className="mt-10 flex h-14 items-center justify-center rounded-2xl bg-brand text-lg font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+      >
+        참가 준비 시작하기
+      </Link>
+
+      <footer className="pt-8">
         <Suspense
           fallback={<StatusLine tone="muted">서버 연결을 확인하고 있어요</StatusLine>}
         >
