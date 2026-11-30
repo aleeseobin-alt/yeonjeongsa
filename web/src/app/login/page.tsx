@@ -12,6 +12,7 @@ const ERROR_MESSAGES = {
   start: "카카오 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.",
   callback: "로그인을 마치지 못했어요. 다시 시도해 주세요.",
   cancelled: "카카오 로그인이 취소됐어요. 다시 시도하려면 아래 버튼을 눌러 주세요.",
+  expired: "로그인 정보가 바뀌었어요. 다시 로그인해 주세요.",
 } as const;
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {

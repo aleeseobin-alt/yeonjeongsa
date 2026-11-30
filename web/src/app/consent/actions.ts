@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { CONSENTS } from "@/config/consents";
-import { requireUser } from "@/lib/auth";
+import { requireUser, signOutIfAccountMissing } from "@/lib/auth";
 import { onboardingPath } from "@/lib/onboarding";
 import { fetchOnboardingStep } from "@/lib/onboarding-server";
 import { safeNextPath } from "@/lib/safe-next";
@@ -22,6 +22,7 @@ export async function agreeToConsents(formData: FormData): Promise<{ error: stri
 
   if (error) {
     console.error("동의 저장 실패:", error.code);
+    await signOutIfAccountMissing(supabase, error, next);
     return { error: "동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 

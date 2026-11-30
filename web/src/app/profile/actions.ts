@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireUser, signOutIfAccountMissing } from "@/lib/auth";
 import { onboardingPath } from "@/lib/onboarding";
 import { fetchOnboardingStep } from "@/lib/onboarding-server";
 import { parseProfileInput, type ProfileErrors } from "@/lib/profile-input";
@@ -32,6 +32,7 @@ export async function saveProfile(formData: FormData): Promise<SaveProfileResult
   if (error) {
     // 오류 세부 내용(details)에는 입력값이 섞일 수 있어 코드만 남긴다.
     console.error("프로필 저장 실패:", error.code);
+    await signOutIfAccountMissing(supabase, error, next);
     return {
       errors: errorsFromDatabase(error.message),
       message: "저장하지 못했어요. 입력을 확인하고 다시 시도해 주세요.",
