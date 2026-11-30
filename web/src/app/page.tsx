@@ -62,6 +62,12 @@ export default function Home() {
       >
         참가 준비 시작하기
       </Link>
+      <a
+        href="/mvp.html"
+        className="mt-3 flex h-14 items-center justify-center rounded-2xl border border-ink/15 bg-white text-lg font-semibold text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+      >
+        현장 진행 체험하기 (시연)
+      </a>
 
       <footer className="pt-8">
         <Suspense
