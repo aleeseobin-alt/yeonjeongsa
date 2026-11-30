@@ -12,6 +12,16 @@ const seoulFormatter = new Intl.DateTimeFormat("en-CA", {
   hourCycle: "h23",
 });
 
+const seoulYearFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: APP_TIME_ZONE,
+  year: "numeric",
+});
+
+/** 한국 시간 기준 올해 (예: 출생연도 규칙 '올해 − 19'에 쓴다). */
+export function currentSeoulYear(date: Date = new Date()): number {
+  return Number(seoulYearFormatter.format(date));
+}
+
 /**
  * 시각을 한국 시간 `YYYY-MM-DD HH:mm:ss` 형식으로 바꾼다.
  *

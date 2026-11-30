@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { formatSeoulDateTime } from "./time";
+import { currentSeoulYear, formatSeoulDateTime } from "./time";
+
+describe("currentSeoulYear", () => {
+  it("UTC로는 아직 12월 31일이어도 한국이 1월 1일이면 새해로 본다", () => {
+    expect(currentSeoulYear(new Date("2026-12-31T15:30:00Z"))).toBe(2027);
+  });
+
+  it("한국 시간 12월 31일 밤에는 아직 그해다", () => {
+    expect(currentSeoulYear(new Date("2026-12-31T14:59:59Z"))).toBe(2026);
+  });
+});
 
 describe("formatSeoulDateTime", () => {
   it("UTC 시각을 한국 시간(UTC+9)으로 바꿔 보여 준다", () => {
